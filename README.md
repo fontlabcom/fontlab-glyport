@@ -12,7 +12,7 @@ Qualify actual native objects, wrapper versions, resources, panels, complete-fon
 
 ## Repository and development
 
-`src/` owns the compatibility runtime; `tests/` contains owned offline contracts; `realuse/` and `native-drivers/` retain full consumer drivers; `docs/` states public compatibility limits.
+The runtime lives in `src/`, its offline tests in `tests/`, and its consumer drivers in `realuse/` and `native-drivers/`. Edit public guides in `src_docs/md/guides/`. In a Python 3.13 environment, install `src_docs/requirements.txt` with `uv pip install --require-hashes -r src_docs/requirements.txt`, then run `sh src_docs/build.sh` to rebuild `docs/` with fly-january 0.1.1 and FontLab chrome.
 
 Use the explicit-source arm64 Python 3.11 recipe in README Development with pytest, fontTools, fissix, glyphsLib and matching App. Do not blindly use `test.sh`: its lock still refers to a removed registry.
 

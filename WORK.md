@@ -2,6 +2,12 @@
 this_file: WORK.md
 ---
 
+## 2026-11-23 — Documentation theme
+
+The strict Python 3.13 build uses fly-january 0.1.1 with the Glyport-labelled FontLab menu and footer. Two clean builds produced 66 byte-identical files. All 37 documentation tests passed, including local search, internal links, asset hashes and reproducible output.
+
+Runtime pytest passed 7,499 tests with seven skips using this branch’s Instamix 1.0.15. A fresh wheel and sdist passed all ten distribution tests, covering four of those skips. Three optional API audits still require their external inputs.
+
 ## 2026-11-15 — Shared installer source alignment
 
 Copied the reviewed shared installer exactly: dependency constraints and managed origins remain protected; inactive conditional dependencies are filtered before sibling execution in the resolver target Python. FontLab imports remain standard-library-only. Package identity, runtime APIs, dependency declarations, scripts, bundles and legal files are unchanged. The real source-archive check now includes the exact root installer; the prior omission was reproduced before the single allowlist addition.
