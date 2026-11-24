@@ -18,7 +18,7 @@ Glyport is Apache 2.0; Unicode-derived mappings retain Unicode License V3. The e
 
 ## Current English browser payload
 
-The [browser-component record](assets/current-frontend-notices.json) identifies the upstream packages and licences for fly-january 0.1.1 and MaterialX 10.1.8, including the MaterialX source maps.
+The [browser-component record](assets/current-frontend-notices.json) identifies the upstream packages and licences for fly-january 0.2.1 and MaterialX 10.1.8, including the MaterialX source maps.
 
 The [English-only omission manifest](assets/english-search-omissions.json) binds all 35 unused lunr-languages 1.20.0 helpers, including Wordcut and TinySegmenter. The build rejects theme/search-language, corpus, vendor-set/hash and local HTML-reference drift before removing them. Five fly-january assets and seven MaterialX assets match their wheel bytes. Fly rescales the two MaterialX stylesheets. Historical complete outputs remain recovery evidence; omitted helpers are not represented as currently distributed or relicensed.
 

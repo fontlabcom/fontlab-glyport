@@ -2,6 +2,10 @@
 this_file: WORK.md
 ---
 
+## 2026-11-24 — Documentation theme update
+
+The strict Python 3.13 docs build uses fly-january 0.2.1 with FontLab chrome. All 37 documentation tests passed.
+
 ## 2026-11-23 — Documentation theme
 
 The strict Python 3.13 build uses fly-january 0.1.1 with the Glyport-labelled FontLab menu and footer. Two clean builds produced 66 byte-identical files. All 37 documentation tests passed, including local search, internal links, asset hashes and reproducible output.
