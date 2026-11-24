@@ -4,6 +4,7 @@ this_file: CHANGELOG.md
 
 ## Unreleased
 
+- The documentation uses fly-january 0.4.0 or later (remote theme assets) and keeps MaterialX assets local.
 - The site requires fly-january 0.3.0 or later and locks 0.3.0 for reproducible builds.
 
 - Site now uses the fly-january 0.2.1 theme (chrome: fontlab)

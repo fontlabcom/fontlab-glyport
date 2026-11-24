@@ -69,7 +69,8 @@ class SiteTests(unittest.TestCase):
                 self.assertEqual(page.links.count('https://i.fontlab.com/menu/fontlab.js'), 1)
                 assets = {urlsplit(link).path for link in page.links}
                 for asset in ('fly.css', 'fly-bridge.js', 'fly.js'):
-                    self.assertTrue(any(path.endswith(f'assets/fly/{asset}') for path in assets), asset)
+                    self.assertIn(f'https://fontlab.dev/fontlab-www-docstheme/fly/latest/{asset}', page.links)
+                self.assertFalse(any('assets/fly/' in path for path in assets))
                 self.assertFalse(any('/fltheme26/' in path for path in assets))
                 search = [attrs for tag, attrs in page.tags if attrs.get('data-md-component') == 'search-query']
                 self.assertEqual(len(search), 1)
