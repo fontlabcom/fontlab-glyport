@@ -5,6 +5,12 @@ this_file: CHANGELOG.md
 ## Unreleased
 
 - Site now uses the fly-january 0.2.1 theme (chrome: fontlab)
+- PyPI owner setup: configure or confirm the GitHub trusted publisher for project `fontlab-glyport`, repository `fontlabcom/fontlab-glyport`, workflow `release.yml`, environment `pypi`. The existing release workflow uses OIDC. [v1.2.16 release run](https://github.com/fontlabcom/fontlab-glyport/actions/runs/44418819718).
+- Issue 271: installer source and README mirror landed in `e0b30fc`. Both [documentation jobs](https://github.com/fontlabcom/fontlab-glyport/actions/runs/44417490056) passed on that SHA.
+- Issue 271: v1.2.16 released from `2a79fff`. Both PyPI archives matched their published SHA-256 hashes and the sdist installer matched `e0b30fc` byte for byte.
+- C13-24: the development lock uses the declared sibling App and Pens sources. The lock refresh and real hook at `87f39f4` passed 7,434 Glyport tests and 857 Pens tests. Published App qualification stays open under C13-25.
+- C13-35: the isolated distribution checks passed all 10 archive cases and 7,459 tests from each installation (`69b7297`, `0ef3244`). Per-file licence classification stays open.
+- The documented bare Ruff command passed on `f3f0451` with Ruff 0.17.5: `ruff check --no-cache --output-format concise src tests native-drivers`.
 
 ## 2026-11-18 — Issue 271 documentation mirror repair
 

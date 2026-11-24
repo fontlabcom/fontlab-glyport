@@ -2,91 +2,37 @@
 this_file: PLAN.md
 ---
 
-## Issue 271 installer qualification
+# Remaining work
 
-Integrate the independently reviewed generated installer through existing full
-repository/hook gates; verify exact-SHA CI and archives, then qualify native
-macOS/Windows use when the serialized guard is available. Preserve owner files.
+Start with foreground-layer identity, Glyph Info and resource/dialog lifetime in maintained consumers. Fix the shared cause across the affected providers and consumers. Use focused smoke and regression checks while implementing. Reserve full artifact, platform and native acceptance for the corresponding rows in [TODO.md](TODO.md). Keep the original C13 identifiers for outstanding checks.
 
+## Foreground layers, native history and consumers
 
-## Functional work order — 2026-11-14
+- Keep foreign Glyphs semantics in Glyport, generic Qt/native mechanics in App and fontParts/UFO in Fontport. Preserve facade and bootstrap identity, second-context refusal, raw `ask_string` values and registration-sync failure behavior. Use the matching App ownership and shared Pens adapters.
+- On all four fonts, qualify stored and pending-master roles, projection, duplicate/interpolating layers, order, exact-target edits and cache/lifetime/history rebinding. The declared-slot collection includes pending masters. The original Transform workflow requires a stored-only iterator.
+- Use the matching regular Font window for package writes. Re-review deletion/preparation guards, retain prospective owners and original COW payloads through creation, nested retries, focus changes and final history/cache publication. Track tool-owned UI/kerning history separately.
+- Exercise installed plugin menus, reporter painting, filters, exports, the three nonmodal demo reports and every maintained Vanilla/Cocoa consumer. Cover deferred disposal, signal ownership, cancellation, resize/key events, tables, editable and numeric controls, images/DPR and resources. Preserve explicit background-painting, unsupported-phase and literal-NUL refusals. Qualify actual input-method text.
+- Record build and installed origins. Compare entire fonts, UI/cache and dirty state across successive edits, errors, disposal, Undo/Redo and independently reopened files. Keep the original workflow denominator, public data/licence hashes, copies and aliases. Preserve all 17 workspace native rows. Selected fixtures and imports do not establish the 80% Glyphs compatibility target.
 
-Prioritize current-layer identity, Glyph Info behavior and usable resource/dialog lifetimes in maintained consumers. Reconcile App ownership and shared Pens adapters with the actual foreground-layer model; keep paused branches and unproved native behavior separate.
+## Glyph Info, managers and production metadata
 
-Use small smoke checks and focused regressions for changed behavior and package boundaries. Keep the existing detailed acceptance tasks for a later testing pass; mandatory delivery hooks and current holds remain in force.
+- Reconcile the reviewed Issue 207 manager candidate with current providers and real consumers before promotion. Keep the canonical runtime, ordinary installed artifacts and native qualification distinct. Issue 211 follow-up checks remain open. Issue 210 concerns future plugin architecture. Issue 214 is the corrected preparation catalogue.
+- Qualify `GSGlyph.glyphInfo` and `GSGlyphsInfo` across wrapper profiles 2/3/4. Exercise optional fonts, parent-aware document/shared selectors, local/custom/global lookup, real resources, all six fields and description. Preserve immutable raw records, true misses and dependency/capability refusals. Test name, alias, Unicode, suffix, compound, Indic and model/copy/read-only routes.
+- Qualify custom/local constructors, parser, reset, sidebar/filter/icon/list/count/predicate/default/copy/tree, once/cache/rank/recovery, URL reload, current-row summary and complete placeholder-font cache. Cover fontType/file observers, deallocation/superclass and repeated shared state. Bind P01–P32 loaders and P28–P31 discovery to lawful resources. Cover bounded regular files, token/plist mutation, lazy base order, duplicates, folder versus supplied arrays, FinderInfo cleanup, Foundation aliases/order/NSString and the `B32@0:8@16^@24` None/NULL/error ABI.
+- Check private/default resources and actual Foundation/CF/CG/CT/NSString/NSNumber/NSObject versions and ABI. Preserve fixed-class shared allocation versus first-receiver plain initialization, distinct guards, process-global pointer, NSException-only recovery and the lack of a constructor finally-drain. Verify Chinese jobs against all 38,206 positions and four lawful inputs, and 11,172 Hangul syllables with 44,289 current lookups. Check row fields, source bounds, component storage/cache/locks and schedules.
+- Verify name/base/suffix overlays, keep-name Icon/SF-Symbol, Unicode precedence/synthesis, rename/reset/refresh, copy/append/PUA, script None and database case versus Unicode categories. Preserve nullable fields, alias/altName assignments, stored raw spelling, shallow/deep copy, legacy and primary encodings, suffix tokens, Arabic stages and explicit missing/unknown recipe and detached-reset refusals.
+- Preserve the 72,131-key primary/legacy relation, insertion and collision order, signed 32-bit/UTF-16 gates and static GlyphData cache ownership. Check Greek sentinels, dotless-I deduplication, keep-name/PUA, parentless Arabic, legacy-only .isol, metadata-only reset and rename/refresh. Qualify Latin, Greek, Cyrillic, Arabic, Devanagari and unscripted marks. Scope Unicode 17/macOS 27.2 results to their recorded platform.
+- Verify ordered duplicate/inactive custom parameters, curly quotes, first-active lookup versus first-object membership, assignment/removal, legacy lib keys, font/master isolation, userData/numeric conversion and Arabic postprocessing. Preserve raw ROS strings and attribution pending lawful exact mappings.
 
-Issue 230 reconciliation is current. Issue 123 implementation remains paused; its acceptance backlog below is preserved, not resumed. Keep qualified Issue 207 candidates distinct from canonical source, ordinary installed artifacts, native acceptance and publication. Issue 210 defines the future plugin split; Issue 211 retains follow-up checks. The owner corrected the preparation catalogue reference to Issue 214.
+## Installer, dependencies and release qualification
 
-## C13 offline triage — 2026-11-11
+- For Issue 271, verify the required hook result for the integrated installer where that receipt is missing. Check package, Script and Extension origins individually and run the released installer on macOS and Windows through the admitted host lane.
+- Choose the reviewed published App that supplies the APIs required at the 1.2.10 floor. Keep outstanding App menu, floor-matching and metrics/master/history/warning checks with their provider. Keep source verification on arm64 CPython 3.11 with the reviewed sibling providers. Match Fly >=1.3 in the same interpreter for Fly consumers.
+- Qualify the complete lawful six-provider cohort and both ordinary installed tuples on the same clean source. Refresh matching Echopy and authored guides where current APIs require it. Retain actual hashes, module origins, consumer/example results, licences and privacy boundaries. Excluded providers must not be accessed or fabricated. Record each wheel and sdist member in the integrator’s licence inventory. Apply the owner’s Apache-2.0 ruling to project code, using clean-room rewrites for GPL and retaining notices for authorized BSD/MIT relicensing. Preserve Unicode and CC0 exceptions.
+- Qualify Issue 255's released launcher on an admitted host after D43 recovery. Check source selection, retained failed/live handles, provider caches, cancellation and PythonQt dialogs. Keep candidate delivery, release and installation authorizations separate. Private Pages grants, requests and publication remain owner-held.
 
-The 58 original open rows received stable C13 identifiers. C13-14 is recorded as scoped archive completion in CHANGELOG.md; the remaining 57 rows have explicit next checks in TODO.md. Classify whole-row closure: A for offline source/artifact work, N for native/live or platform acceptance, O for owner/publication decisions and X for another repository/provider dependency. Source-only subchecks do not close mixed acceptance rows.
+## Paused work and later checks
 
-C13-14 completed fresh baseline archive checks and byte-identical reproduction. C13-35 and C13-38 retain the overlapping independent extracted-sdist, ordinary installed-wheel and clean-cohort qualification. The sdist now includes the existing migration helper required by its packaged tests; repeat the full artifact suites and retain their source-only and environment boundaries. Keep remaining rows open until their evidence exists; local builds do not establish a clean committed cohort, native acceptance or release qualification. Compare the current full-source gate with its baseline and retain all failures. Do not invent production changes to reach a row count.
-
-Keep Issue 123 implementation paused, the protected menu seam unchanged, sibling provider work read-only, and all native/resource, owner, publication and cross-repository checks open. The orchestrator owns review, integration and delivery; this lane does not commit, push, install into FontLab or publish.
-
-## Current runtime and provider boundary
-
-Keep foreign Glyphs semantics here, generic Qt/native mechanics in App and fontParts/UFO in Fontport. Preserve the current public facade, active bootstrap identity and explicit second-context refusal. Keep the source-tested selection, signed mirror decomposition, node validation, detached constructors, metadata writes, reverse, pen, save/close and host-free plugin contracts. Actual native Undo/Redo, saved fonts, unsupported kinds and interpolation remain separate acceptance domains.
-
-Select a reviewed genuine App version that supplies required APIs; a higher version alone is insufficient. Resolve the owner's lock-source choice before replacing the removed registry reference. The inherited 181-diagnostic Ruff 0.17.4 observation is historical; the 2026-11-10 cleanup is recorded in CHANGELOG.md. The C13 2026-11-11 source-root check with installed Ruff 0.16.7 reports zero findings for src/tests/native-drivers. Retain the tool version with each result and do not weaken configuration, assertions or thresholds. Track App-owned menu lookup, floor-regex, notices and duplicate metrics/master/history/warnings upstream. Preserve raw-value ask_string behavior and registration-sync-failure regression.
-
-## Foreground layers and whole-font native work
-
-Qualify exact stored-role identity/projection, ordering, cache/lifetime/history/Undo/Redo/save-reopen on all four fonts. The declared-slot collection includes pending masters; it does not implement the literal stored-only original Transform iterator. Preserve that gap and full original workflow denominator.
-
-Recheck prospective/retained glyph owner guards, registered creation and final cache/history publication through matching regular Font-window scope. Preserve nested retries, original COW payloads, deletion's package dependencies and focus changes during preparation. Tool-owned kerning/UI history remains separate.
-
-In owned-host sessions, verify exact installed origins/hashes and run reporter painting, registration, filter Apply/Cancel/title-bar Close, export, VanillaSession open/close/teardown and every extracted consumer: tabs/stacks, key/resize routing, dialogs, images/DPR, callback suppression, signals, Qt properties, Box geometry, batches, table items/selection, editable choices and numeric controls. Keep background painting and literal-NUL refusals. Compare complete fonts/UI/cache/dirty state, errors, repeated teardown, Undo/Redo and saved/reopened output. Imports/selected fixtures do not establish the 80% Glyphs compatibility goal.
-
-## Manager, resources and discovery
-
-Reconcile the latest reviewed manager body with current providers before building genuine reproducible artifacts and matching Echopy/authored guides. Historical H/J and later source checkpoints are in CHANGELOG/WORK; do not restart their already completed constructor/discovery implementation steps.
-
-Complete actual default/private-resource, Foundation/CF/CG/CT/NSString/NSNumber/NSObject ABI and version qualification. Preserve fixed-class shared allocation versus first-receiver plain-init, distinct guards and process-global pointer. Qualify NSException-only recovery and the actual absence of a constructor finally-drain; do not replace missing dependencies with catch-all/no-op behavior.
-
-Qualify local constructors, parser/reset/current-row summary, sidebar/filter/icon/list/count/predicate/default/copy/tree/once/cache/rank/recovery and URL-triggered reload with lawful providers. Keep unavailable current FontLab fontType/file observers explicit. Test actual callers with independent state/order fixtures, not minimal XML success. Preserve whole placeholder-font cache, observer/dealloc/superclass and repeated shared-state lifecycle.
-
-Qualify real Chinese/Hangul behavior separately from private banks: ten Chinese jobs/all 38,206 fixed positions plus four lawful inputs; 11,172 Hangul syllables/44,289 current lookups; source bounds, component storage/cache/locks, row fields and schedules. The full 65,536 BMP input domain in the source fixture does not prove native/concurrent/document/bridge behavior.
-
-Complete bounded regular-file/token/plist/custom mutation, lazy-base ordering and P01–P32 loaders, P28–P31 discovery/document replacement. Keep source-order/duplicates and folder-versus-supplied-array composition, FinderInfo enumeration cleanup, Foundation order/alias/NSString edges and the B32@0:8@16^@24 None/NULL/error ABI explicit. Unknown optional smallcap recipes may leave known fields readable; recipe access must still refuse when unavailable.
-
-## Glyph Info and production contracts
-
-Preserve global versus document-local lookup, exact wrapper profiles 2/3/4, optional font behavior, genuine misses versus missing dependency/capability and immutable source records. Old active-font-first/missing script/case descriptions are superseded source observations, not current implementation instructions. Qualify the complete front door through `GSGlyph.glyphInfo`/`GSGlyphsInfo`, custom/global/local managers and all six stored fields.
-
-Complete the 26+25 physical compound/custom/local matrix and all 1,580 factory queries. Keep unavailable existing recipes/optional metadata distinct from genuine nil. Preserve nullable raw fields, shared name fill, primary/legacy encodings, raw Unicode/copy boundaries, parser aliases/altName overwrites, generic suffix tokens, Arabic stages and model shallow/deep copies. Supported Info.desc is not the complete front door; qualify selected-record description, name/alias/Unicode/suffix/compound/Indic/model/copy/read-only/missing-source routes without private data or Unicode-name fallback.
-
-Qualify field lifecycles: Unicode precedence/synthesis, keep-name Icon/SF-Symbol, name/base/suffix, stored overlays, rename/reset/refresh inputs, copy/append/PUA encodings, database case versus Unicode categories and script None preservation. Retain minor/smallcap/ligature/unknown-case refusals and the canonical/alias Latin, Greek, Cyrillic, Arabic, Devanagari/unscripted-mark matrix. Missing/detached reset remains refused unless independently qualified.
-
-Preserve primary-then-legacy insertion order/last assignment, raw spelling, signed32bit/UTF16 gates and cache keyed by the actual static GlyphData object without altering its dictionaries. Additional-Unicode acceptance must retain ownership, Greek sentinels, dotless-I deduplication/order, PUA/keep-name, parentless Arabic, legacy-only .isol no-op, metadata-only reset and rename-then-refresh. Do not generalize Unicode17/macOS27.2 casing results to all Foundation versions. Keep ROS/public legacy metadata, ordered duplicate/inactive custom parameters, curly quotes, first-active effective lookup versus first-object membership, name assignment/removal, legacy lib keys, font/master isolation, userData/numeric conversion and Arabic postprocessing in the open native/custom-manager matrix.
-
-## Artifacts, full consumers and delivery
-
-D35 storage is resolved: use the shared external data volume. Historical ENOSPC/no-archive, 25-failure and 152/85-failure checkpoints are superseded diagnostics. Preserve their evidence and recovery pins, including a4b50518dbbdd4b0fbddd86b135fe21aa360dbee, rather than treating them as present blockers or new source baselines.
-
-Choose one exact reviewed current source tuple. Build genuine complete sdists/wheels, reproduce source bytes, refresh matching Echopy/docs, then qualify both ordinary six-provider tuples, all consumers and authored examples. Run the full 32-target matrix and decisive native drivers at the same source head. Preserve all original corpus identities/source bytes/denominators, privacy/licences and existing failed archive audits until their exact defects are resolved. Source, artifact, ordinary origin, native, canonical integration, release and publication are separate gates.
-
-## Development checks
-
-Use the explicit-source arm64 Python 3.11 recipe in README Development with pytest, fontTools, fissix, glyphsLib and matching App. Do not blindly use `test.sh`: its lock still refers to a removed registry.
-
-## Review, integration and cleanup
-
-Use the detailed open tasks in [TODO.md](TODO.md) as the acceptance checklist. Complete one scoped MVP, then run the exact repository checks and unchanged 80% gate for each complete changed production module. Keep source, genuine artifacts, ordinary origins and native behavior separate. Obtain independent review before a milestone commit/push and verify the actual remote head. Reconcile concurrent source and all callers before main integration. Preserve recovery/unique work and fresh owner/worktree attachments before obsolete branch/file cleanup. Update TODO/PLAN and record only scoped verified results in CHANGELOG. Do not drive the owner's FontLab, install into its user folder or publish a site from this proposal.
-
-## Private documentation delivery gates
-
-Independently review the complete authored catalogue and source-only patch, including deletion of old authored docs paths. Commit the reviewed source X through normal gates, rebuild at its actual epoch, review generated Y and verify both actual main Actions jobs and immutable lineage. Preserve native/owner-install gates. Private Pages configuration, requests and publication remain owner-held.
-
-## Issue 242: shared-pens release
-
-`uv.lock` is refreshed; pens stays a path-editable source (latest tag v1.0.2). The pre-push recipe runs the pens suite (80% coverage floor) after the Glyport suite.
-
-## Scripts demo qualification
-
-Qualify the three categorized demos' nonmodal report windows in an owned FontLab session after source review. Keep offline package results distinct from installed native UI behavior; no runtime mutation or installation is part of adding these demos.
-
-## Issue 255 remaining native acceptance
-
-After explicit D43 recovery and admission, qualify launcher source selection, retained failed/live-handle refusal, cancellation and PythonQt dialogs on the released installed tuple; retain complete original native workflows and provider-cache ownership safeguards. Source, genuine artifact, ordinary external-install and release/download qualification for v1.2.8 is recorded in CHANGELOG. Existing private Pages and Issue 123 holds remain. Consumer setup still requires separately installing matching Fly >=1.3 in the same interpreter. Provider source installers do not automatically supply or enforce this prerequisite; no reverse mandatory Fly dependency is claimed.
+- Issue 123 implementation remains paused. Preserve the Issue 123/201 branches, original corpus and protected menu seam. On explicit resumption, enumerate the remaining 26+25 physical assertions and the semantic field/state expectations for the 1,580 factory queries. Reconcile D30 safety, canonical/current sources and owner attachments before any promotion or branch retirement. Preserve D29/D30/D31 resource and native gates.
+- Repoint outdated native-evidence references in the compatibility guide and bridge-test docstring. Measure whole native-driver coverage against the existing release audit. Exercise the CLI native branch through the serialized runner.
+- Keep the unchanged 80% per-changed-module gate, independent review and delivery hooks. Reconcile concurrent source and callers before integration. Verify remote SHA and matching CI, retain failed evidence and recoverable unique work, and check current owner/worktree attachments before cleanup.
