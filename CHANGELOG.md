@@ -4,6 +4,8 @@ this_file: CHANGELOG.md
 
 ## Unreleased
 
+- The site requires fly-january 0.3.0 or later and locks 0.3.0 for reproducible builds.
+
 - Site now uses the fly-january 0.2.1 theme (chrome: fontlab)
 - PyPI owner setup: configure or confirm the GitHub trusted publisher for project `fontlab-glyport`, repository `fontlabcom/fontlab-glyport`, workflow `release.yml`, environment `pypi`. The existing release workflow uses OIDC. [v1.2.16 release run](https://github.com/fontlabcom/fontlab-glyport/actions/runs/44418819718).
 - Issue 271: installer source and README mirror landed in `e0b30fc`. Both [documentation jobs](https://github.com/fontlabcom/fontlab-glyport/actions/runs/44417490056) passed on that SHA.

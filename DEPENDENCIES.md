@@ -272,4 +272,4 @@ Cafe and Gurmukhi retain their upstream Apache license and copyright metadata.
 
 ## Documentation build
 
-The separate Python 3.13 docs environment uses the 33 hash-locked packages in `src_docs/requirements.txt`, including fly-january 0.2.1, ProperDocs 1.6.7, MkDocs 1.6.1, MaterialX 10.1.8 and PyMdown 11.0.1. The `fly` and `search` plugins supply FontLab chrome and local English search. Host and ordinary artifact checks explicitly select arm64 CPython 3.11 and assert the actual architecture.
+The separate Python 3.13 docs environment uses the 33 hash-locked packages in `src_docs/requirements.txt`, including fly-january 0.3.0 or later, ProperDocs 1.6.7, MkDocs 1.6.1, MaterialX 10.1.8 and PyMdown 11.0.1. The `fly` and `search` plugins supply FontLab chrome and local English search. Host and ordinary artifact checks explicitly select arm64 CPython 3.11 and assert the actual architecture.
