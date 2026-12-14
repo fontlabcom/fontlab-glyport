@@ -94,9 +94,11 @@ def test_f3_glyph_undo_when_native_notifications_emitted_then_layer_and_glyph_sh
         )
     )
     monkeypatch.setattr(
-        native, "_native", lambda: SimpleNamespace(
+        native,
+        "_native",
+        lambda: SimpleNamespace(
             flItems=lambda: items, flGlyph=SimpleNamespace(updatedFgGlyphs=lambda: ())
-        )
+        ),
     )
     monkeypatch.setattr(native, "_writable_layer", lambda token: layer)
     backend, live = font._model._backend, font.glyphs[0]

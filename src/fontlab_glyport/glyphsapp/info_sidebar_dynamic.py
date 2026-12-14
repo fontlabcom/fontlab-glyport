@@ -162,7 +162,10 @@ def category_mapping(receiver):
             for attributes in rows if rows is not None else ():
                 name, icon = attributes.get("name"), attributes.get("icon")
                 if (
-                    name is not None and len(name) and icon is not None and len(icon)
+                    name is not None
+                    and len(name)
+                    and icon is not None
+                    and len(icon)
                     and _category_mapping is not None
                 ):
                     _category_mapping[name] = icon

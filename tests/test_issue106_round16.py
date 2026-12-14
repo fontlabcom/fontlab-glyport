@@ -76,9 +76,19 @@ def test_instance_profile_constants_and_metadata(native):
     axis = NS(shortName="wt", name="Weight", tag="wght")
     native.package.axes = [axis]
     native.package.instances = [
-        NS(name=name, location={"wt": weight}, exportable=active,
-           weight="Regular", weightValue=weight, width="Normal")
-        for name, weight, active in [("Light", 100, True), ("Regular", 400, False), ("Bold", 700, True)]
+        NS(
+            name=name,
+            location={"wt": weight},
+            exportable=active,
+            weight="Regular",
+            weightValue=weight,
+            width="Normal",
+        )
+        for name, weight, active in [
+            ("Light", 100, True),
+            ("Regular", 400, False),
+            ("Bold", 700, True),
+        ]
     ]
     # Unregistered packages also have a safe native instance list; do not
     # silently replace that list with an empty tuple.
@@ -89,11 +99,17 @@ def test_instance_profile_constants_and_metadata(native):
     backend = FakeBackend()
     from dataclasses import replace
 
-    backend.fonts["font"] = replace(backend.fonts["font"], axes=(AxisInfo("weight", "Weight", "wght"),))
+    backend.fonts["font"] = replace(
+        backend.fonts["font"], axes=(AxisInfo("weight", "Weight", "wght"),)
+    )
     backend.instance_data["font"] = infos
     module, _, _ = _make(backend)
     namespace = {}
-    exec("from GlyphsApp import *", {"__builtins__": {"__import__": lambda *args: module}}, namespace)  # noqa: S102 - test the public star-import contract
+    exec(
+        "from GlyphsApp import *",
+        {"__builtins__": {"__import__": lambda *args: module}},
+        namespace,
+    )  # noqa: S102 - test the public star-import contract
     assert namespace["INSTANCETYPESINGLE"] == 0
     instance = module.Glyphs.font.instances[1]
     assert (instance.name, instance.active, instance.type) == ("Regular", False, 0)
@@ -117,7 +133,9 @@ def test_instance_interpolation_and_filename_refuse_precisely_when_unavailable()
         assert error.value.capability == capability
 
 
-def test_bulk_path_setter_clones_all_history_shapes_before_deleting_contours(native, monkeypatch):
+def test_bulk_path_setter_clones_all_history_shapes_before_deleting_contours(
+    native, monkeypatch
+):
     from copy import deepcopy
 
     layer = native.font.glyphs[0].layers[0]
@@ -154,9 +172,9 @@ def test_bulk_path_setter_clones_all_history_shapes_before_deleting_contours(nat
     assert events[:4] == ["init", "notify", "insert clone", "insert clone"]
     assert snapshots[0] == (original, second)
     assert native.layer.shapes == []
-    assert [[(n.x, n.y) for c in s.contours for n in c.nodes()] for s in snapshots[0]] == [
-        [(n.x, n.y) for c in s.contours for n in c.nodes()] for s in before
-    ]
+    assert [
+        [(n.x, n.y) for c in s.contours for n in c.nodes()] for s in snapshots[0]
+    ] == [[(n.x, n.y) for c in s.contours for n in c.nodes()] for s in before]
 
 
 def test_copy_decomposed_layer_preserves_path_protocol_and_is_detached():
@@ -164,7 +182,9 @@ def test_copy_decomposed_layer_preserves_path_protocol_and_is_detached():
 
     layer = Model(FakeBackend()).font.glyphs[0].layers[0]
     layer.components = []
-    layer.paths = [GSPath([GSNode((0, 0)), GSNode((10, 0)), GSNode((10, 10))], closed=True)]
+    layer.paths = [
+        GSPath([GSNode((0, 0)), GSNode((10, 0)), GSNode((10, 10))], closed=True)
+    ]
     copied = layer.copyDecomposedLayer()
     assert copied.paths[0].closed is True
     assert copied.bezierPath.bounds().size.width == 10

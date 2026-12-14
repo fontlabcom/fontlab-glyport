@@ -36,16 +36,26 @@ def _range_infos(provider, manager, name, result):
     end = _value(provider, end_info, "unicode")
     if not end:
         return False
-    start = provider_method(provider, "sidebar_hex_to_int")(
-        _value(provider, start_info, "unicode")
-    ) & 0xFFFFFFFF
+    start = (
+        provider_method(provider, "sidebar_hex_to_int")(
+            _value(provider, start_info, "unicode")
+        )
+        & 0xFFFFFFFF
+    )
     if start < 0x10FFFF:
-        end = provider_method(provider, "sidebar_hex_to_int")(
-            _value(provider, end_info, "unicode")
-        ) & 0xFFFFFFFF
+        end = (
+            provider_method(provider, "sidebar_hex_to_int")(
+                _value(provider, end_info, "unicode")
+            )
+            & 0xFFFFFFFF
+        )
         if end < 0x10FFFF and start <= end:
             for code in range(start, end + 1):
-                value = None if manager is None else manager.glyphInfoForUnicode_(hex_u32(code))
+                value = (
+                    None
+                    if manager is None
+                    else manager.glyphInfoForUnicode_(hex_u32(code))
+                )
                 if value is None:
                     raise InfoNativeException("Sidebar expanded range contains nil")
                 result.append(value)
@@ -57,7 +67,10 @@ def _single_info(provider, manager, name):
     if record is None:
         record = provider_method(provider, "sidebar_new_info")()
         provider_method(provider, "sidebar_set_info_name")(record, name)
-    elif _utf16_length(name) > 1 and name[0] in "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz":
+    elif (
+        _utf16_length(name) > 1
+        and name[0] in "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+    ):
         stored_name = _value(provider, record, "name")
         if stored_name != name:
             if _value(provider, record, "locked"):
@@ -72,9 +85,13 @@ def _invalid_list(item):
             if item.name is None:
                 raise InfoNativeException("Sidebar problem-name set contains nil")
             _list_problems.add(item.name)
-            message = provider_method(item._provider, "localize")("Invalid glyph list in sidebar item: %@")
+            message = provider_method(item._provider, "localize")(
+                "Invalid glyph list in sidebar item: %@"
+            )
             provider_method(item._provider, "show_modal_alert")(
-                message.replace("%@", "(null)" if item.displayName is None else item.displayName)
+                message.replace(
+                    "%@", "(null)" if item.displayName is None else item.displayName
+                )
             )
     item.coverage = None
 
@@ -115,9 +132,15 @@ def _predicate_failure(item):
             if reason is None:
                 raise InfoNativeException("Sidebar failing-predicate set contains nil")
             _predicate_problems.add(reason)
-            message = provider_method(item._provider, "localize")("Invalid filter in sidebar: %@")
-            message = message.replace("%@", "(null)" if item.displayName is None else item.displayName)
-            provider_method(item._provider, "present_error")(SidebarCountError(message, reason))
+            message = provider_method(item._provider, "localize")(
+                "Invalid filter in sidebar: %@"
+            )
+            message = message.replace(
+                "%@", "(null)" if item.displayName is None else item.displayName
+            )
+            provider_method(item._provider, "present_error")(
+                SidebarCountError(message, reason)
+            )
 
 
 def _base_counts(item, font, glyphs):
@@ -128,13 +151,17 @@ def _base_counts(item, font, glyphs):
         return count, expected
     if item.predicate is not None:
         try:
-            count = provider_method(provider, "count_matching_predicate")(glyphs, item.predicate)
+            count = provider_method(provider, "count_matching_predicate")(
+                glyphs, item.predicate
+            )
         except InfoNativeException:
             _predicate_failure(item)
             return -2, -2
         return count, -2
     if item.codes is not None and len(item.codes):
-        return provider_method(provider, "sidebar_count_codes")(font, item.codes), len(item.codes)
+        return provider_method(provider, "sidebar_count_codes")(font, item.codes), len(
+            item.codes
+        )
     return -2, -2
 
 
@@ -158,7 +185,9 @@ def _smallcaps_counts(item, font, glyphs, count, expected):
         count = len(current) if current is not None else 0
         item.infos = infos
     except InfoNativeException as error:
-        provider_method(provider, "log")("Error computing Smallcaps count: " + str(error))
+        provider_method(provider, "log")(
+            "Error computing Smallcaps count: " + str(error)
+        )
     return count, expected
 
 

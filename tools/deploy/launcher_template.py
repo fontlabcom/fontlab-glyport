@@ -30,11 +30,7 @@ def _owned(name):
 
 
 def _live(state):
-    return [
-        h
-        for h in state.handles
-        if getattr(h, "state", None) != "closed"
-    ]
+    return [h for h in state.handles if getattr(h, "state", None) != "closed"]
 
 
 def close_all():
@@ -78,7 +74,9 @@ def activate(reload=False):
         fly = sys.modules.get("fly")
         if fly is not None:
             fly.__dict__.pop("gp", None)
-        for name in [m for m in sys.modules if m == "fly.gp" or m.startswith("fly.gp.")]:
+        for name in [
+            m for m in sys.modules if m == "fly.gp" or m.startswith("fly.gp.")
+        ]:
             del sys.modules[name]
         for name in [m for m in sys.modules if _owned(m)]:
             del sys.modules[name]

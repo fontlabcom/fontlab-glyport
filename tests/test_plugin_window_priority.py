@@ -19,9 +19,13 @@ def test_plugin_windows_request_priority_and_keep_caller_content_after_close(rou
         "Plugin panels and filters must request the same explicit tool priority"
     )
     if route in {"Apply", "Cancel"}:
-        button = next(item for item in window.children if getattr(item, "text", "") == route)
+        button = next(
+            item for item in window.children if getattr(item, "text", "") == route
+        )
         button.click()
-        assert not window.deleted and not VIOLATIONS, "Defer emitter deletion past dispatch"
+        assert not window.deleted and not VIOLATIONS, (
+            "Defer emitter deletion past dispatch"
+        )
     elif route == "titlebar":
         window.close()
     else:

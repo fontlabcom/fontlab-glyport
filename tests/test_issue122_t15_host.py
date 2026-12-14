@@ -155,7 +155,9 @@ def test_owned_menu_when_two_hosts_share_a_window_then_each_keeps_its_own() -> N
     window = MainWindow()
     qt = make_host_qt()
     hosts = [
-        FontLabPluginHost(qt, object(), error_sink=lambda e, s: None, main_window=window)
+        FontLabPluginHost(
+            qt, object(), error_sink=lambda e, s: None, main_window=window
+        )
         for _ in range(2)
     ]
     first, second = hosts
@@ -217,11 +219,16 @@ def test_register_menu_when_sync_fails_in_callback_then_cleanup_is_deferred(
         assert not failed_actions[-1].deleted, "the event loop has not run yet"
         assert VIOLATIONS == [], "callback must not disconnect active signals"
         host._reaper.fire()
-        assert all(action.deleted and not action.triggered.slots
-                   for action in failed_actions), "failed actions are fully released"
+        assert all(
+            action.deleted and not action.triggered.slots for action in failed_actions
+        ), "failed actions are fully released"
         expected = set() if close_in_callback else {token}
-        assert set(host._tokens) == set(host._actions) == set(host._cleanups) == expected
-        assert host._menu("EDIT_MENU").actions() == ([] if close_in_callback else [trigger])
+        assert (
+            set(host._tokens) == set(host._actions) == set(host._cleanups) == expected
+        )
+        assert host._menu("EDIT_MENU").actions() == (
+            [] if close_in_callback else [trigger]
+        )
         assert not bad_item._observers and not host._pending
 
     bad_item.setImage_(None)

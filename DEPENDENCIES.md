@@ -6,8 +6,6 @@ this_file: DEPENDENCIES.md
 
 Only conditional installer requirements use `packaging==26.3` in an external uv-managed Python environment. FontLab itself imports only the standard library; no permanent project dependency was added. An unavailable helper fails before sibling execution.
 
-
-
 Issue 235 adds `fontlab-python-pens` (import name `fontlab_pens`): a
 zero-dependency, fontTools-compatible pen protocol for FontLab layers and
 elements. `GSLayer.draw`/`getPen` and `correctPathDirection` take
@@ -22,6 +20,7 @@ extrema reuse the existing public/private fontTools resolver; live overlap
 removal reuses the existing optional `boolean` extra (`skia-pathops`). The base
 gate skips its boolean-success case when that extra is absent; a second focused
 run with `--with skia-pathops` verifies the actual combined contour and bounds.
+
 # Dependencies
 
 User-facing Scripts, launchers, authored native-driver payloads and current examples require `fontlab-fly>=1.3.0`. Supply reviewed Fly source on `PYTHONPATH` for source checks; isolated routing tests explicitly bootstrap that sibling and assert its origin. For extracted-archive checks without siblings, set `FONTLAB_FLY_SOURCE` to the reviewed `fontlab-fly/src` directory. Glyport runtime imports and package dependencies remain direct to avoid a Fly/Glyport dependency cycle. External Remopy transport continues to import its own client directly.
@@ -185,7 +184,6 @@ Use the writable external TMP/cache described in README.
 The explicit `--no-config` routes ignore local/user uv configuration, including
 legacy project overrides; normal dependency metadata still governs resolution.
 
-
 ## Shared Qt-list conversion — unreleased prerequisite
 
 `fontlab-fontlabapp>=1.2.10` is required by the existing Glyport
@@ -222,7 +220,6 @@ No Foundation/Objective-C bridge or new runtime package is introduced for casing
 The existing glyphsLib/fontTools metadata APIs do not expose this full mapping;
 adding ICU solely for this operation would introduce a compiled dependency.
 
-
 ## Compound-name casing
 
 `data/unicode17_casing.json.gz` packs1580full-uppercase mappings from those same
@@ -235,7 +232,6 @@ unpaired units and NUL survive. Current product functions match standalone
 NSString in2228224whole-name probes and1114112uppercase probes, including2048
 unpaired units, on Foundation5027.1.8/macOS27.2. Older/future Foundation versions
 and native FontLab/Glyphs workflows need separate qualification.
-
 
 ## Public compound metadata resources
 

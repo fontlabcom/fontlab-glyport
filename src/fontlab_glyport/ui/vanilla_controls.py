@@ -138,9 +138,7 @@ class ComboBox(_Control):
         }
         super().__init__(posSize, _properties("ComboBox", options, **known))
         view = self._view
-        _editable_choices.configure_combo(
-            view, self._env.qt.QtGui.QComboBox.NoInsert
-        )
+        _editable_choices.configure_combo(view, self._env.qt.QtGui.QComboBox.NoInsert)
         if not completes:
             view.setCompleter(None)
         self.setItems(items)
@@ -253,7 +251,9 @@ class ProgressBar(_Control):
         self._show()
 
     def _show(self) -> None:
-        steps = _qt_numeric.position(self._value, self._min, self._max - self._min, SLIDER_STEPS)
+        steps = _qt_numeric.position(
+            self._value, self._min, self._max - self._min, SLIDER_STEPS
+        )
         _qt_numeric.set_position(self._view.setValue, steps)
         self._view.repaint()  # scripts update progress inside busy loops
 
@@ -348,7 +348,9 @@ class Box(Group):
         QGroupBox style sheet (only when any is given)."""
         sheet = _qt_colors.group_box_style(
             None if fill is None else lambda: _rgba_css(fill),
-            None if border is None else lambda: _rgba_css(border), width, radius,
+            None if border is None else lambda: _rgba_css(border),
+            width,
+            radius,
         )
         if sheet is not None:
             self._view.setStyleSheet(sheet)
@@ -564,8 +566,13 @@ class List(_Control):
     def _fill_row(self, row: int) -> None:
         gui, item = self._env.qt.QtGui, self._items[row]
         _table_items.fill_row(
-            gui, row, item, self._columns, lambda: self._flags,
-            lambda: self._env.qt.QtCore.Qt, lambda: self._view,
+            gui,
+            row,
+            item,
+            self._columns,
+            lambda: self._flags,
+            lambda: self._env.qt.QtCore.Qt,
+            lambda: self._view,
         )
 
     def _quietly(self, action: Callable[[], None]) -> None:
@@ -584,7 +591,9 @@ class List(_Control):
     def _select(self, indexes: Sequence[int]) -> None:
         def select():
             _table_selection.select_table_ranges(
-                self._view, indexes, lambda: len(self._columns),
+                self._view,
+                indexes,
+                lambda: len(self._columns),
                 lambda: self._env.qt.QtGui.QTableWidgetSelectionRange,
             )
 
@@ -728,8 +737,11 @@ class ColorWell(_Control):
         if self._dialog is not None:
             return
         self._color_dialog.open(
-            self._env.qt.QtGui, lambda: self._rgba255(), lambda: self._view,
-            lambda: self._track, lambda: self._picked,
+            self._env.qt.QtGui,
+            lambda: self._rgba255(),
+            lambda: self._view,
+            lambda: self._track,
+            lambda: self._picked,
         )
 
     def _picked(self, qcolor) -> None:

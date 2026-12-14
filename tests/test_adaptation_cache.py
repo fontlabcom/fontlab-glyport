@@ -89,7 +89,9 @@ def _key_dir(tmp_path):
 
 
 @pytest.mark.parametrize("survivors", [(), ("source.py",)])
-def test_cache_when_key_dir_is_emptied_then_it_is_rebuilt_not_a_hit(tmp_path, survivors):
+def test_cache_when_key_dir_is_emptied_then_it_is_rebuilt_not_a_hit(
+    tmp_path, survivors
+):
     result = adapt(tmp_path, "print 1\n")
     key_dir = _key_dir(tmp_path)
     for child in list(key_dir.iterdir()):

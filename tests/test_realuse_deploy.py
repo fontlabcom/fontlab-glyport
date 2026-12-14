@@ -65,7 +65,9 @@ def fake_src(root: Path) -> Path:
 
 
 def launch(path: Path) -> object:
-    code = compile(path.read_text(), str(REPO / "tools/deploy/launcher_template.py"), "exec")
+    code = compile(
+        path.read_text(), str(REPO / "tools/deploy/launcher_template.py"), "exec"
+    )
     exec(code, {"__name__": "launcher", "GLYPORT_LAUNCHER_NO_UI": True})  # noqa: S102 - the generated launcher
     return sys.modules["_glyport_launcher"]
 
@@ -320,9 +322,13 @@ def test_main_when_installed_flag_then_src_and_site_ignored(tmp_path):
     assert "GLYPORT_SRC = ''" in (scripts / "Glyport Launcher.py").read_text()
 
 
-def test_launcher_when_real_fly_cached_then_switch_refuses_live_and_refreshes_closed(tmp_path):
+def test_launcher_when_real_fly_cached_then_switch_refuses_live_and_refreshes_closed(
+    tmp_path,
+):
     """Exercise root/child Fly caches in isolation without native objects."""
-    fly_source = Path(os.environ.get("FONTLAB_FLY_SOURCE", REPO.parent / "fontlab-fly/src")).resolve()
+    fly_source = Path(
+        os.environ.get("FONTLAB_FLY_SOURCE", REPO.parent / "fontlab-fly/src")
+    ).resolve()
     assert (fly_source / "fly/__init__.py").is_file(), "supply the reviewed Fly source"
     first = fake_src(tmp_path / "first")
     second = fake_src(tmp_path / "second")
@@ -335,7 +341,7 @@ import importlib, sys
 from pathlib import Path
 sys.path.insert(0, {str(fly_source)!r})
 import fly
-assert Path(fly.__file__).resolve() == Path({str(fly_source / 'fly/__init__.py')!r})
+assert Path(fly.__file__).resolve() == Path({str(fly_source / "fly/__init__.py")!r})
 def launch(path):
     exec(Path(path).read_text(), {{"GLYPORT_LAUNCHER_NO_UI": True}})
     return sys.modules["_glyport_launcher"]
@@ -380,36 +386,62 @@ assert fly.ap is keep, "unrelated Fly aliases survive"
 assert b.activate(reload=True) is not new
 assert fly.gp is sys.modules["fontlab_glyport"]
 """
-    completed = subprocess.run([sys.executable, "-I", "-c", code], capture_output=True, text=True, check=False)
+    completed = subprocess.run(
+        [sys.executable, "-I", "-c", code], capture_output=True, text=True, check=False
+    )
     assert completed.returncode == 0, completed.stderr
 
 
-@pytest.mark.parametrize(("choice", "path", "expected"), [("", "", []), ("Unload all glyport plugins", "", ["close"]), ("Run a Glyphs script…", "", []), ("Run a Glyphs script…", "script.py", ["run"]), ("Install a Glyphs plugin bundle…", "", []), ("Install a Glyphs plugin bundle…", "plugin", ["install"])])
-def test_launcher_menu_when_choice_or_path_cancelled_then_only_requested_action_runs(tmp_path, isolated, monkeypatch, choice, path, expected):
+@pytest.mark.parametrize(
+    ("choice", "path", "expected"),
+    [
+        ("", "", []),
+        ("Unload all glyport plugins", "", ["close"]),
+        ("Run a Glyphs script…", "", []),
+        ("Run a Glyphs script…", "script.py", ["run"]),
+        ("Install a Glyphs plugin bundle…", "", []),
+        ("Install a Glyphs plugin bundle…", "plugin", ["install"]),
+    ],
+)
+def test_launcher_menu_when_choice_or_path_cancelled_then_only_requested_action_runs(
+    tmp_path, isolated, monkeypatch, choice, path, expected
+):
     scripts = tmp_path / "Scripts"
     scripts.mkdir()
     launcher = launch(deploy_launcher.deploy(scripts, src=fake_src(tmp_path)))
     gui = SimpleNamespace(
         QInputDialog=SimpleNamespace(getItem=lambda *a: choice),
-        QFileDialog=SimpleNamespace(getOpenFileName=lambda *a: path, getExistingDirectory=lambda *a: path),
+        QFileDialog=SimpleNamespace(
+            getOpenFileName=lambda *a: path, getExistingDirectory=lambda *a: path
+        ),
     )
     qt = type(sys)("PythonQt")
     qt.QtGui = gui
     monkeypatch.setitem(sys.modules, "PythonQt", qt)
     monkeypatch.delitem(sys.modules, "fly.qt", raising=False)
     import fly
+
     monkeypatch.delitem(vars(fly), "qt", raising=False)
     calls = []
     scope = launcher.activate.__globals__
     monkeypatch.setitem(scope, "activate", lambda reload=False: None)
     for name, action in [("run_script", "run"), ("install_plugin", "install")]:
-        monkeypatch.setitem(scope, name, lambda p, action=action: (calls.append(action), SimpleNamespace(state="active"))[1])
+        monkeypatch.setitem(
+            scope,
+            name,
+            lambda p, action=action: (
+                calls.append(action),
+                SimpleNamespace(state="active"),
+            )[1],
+        )
     monkeypatch.setitem(scope, "close_all", lambda: calls.append("close") or [])
     scope["_choose"]()
     assert calls == expected
 
 
-def test_launcher_when_real_handle_close_fails_then_terminal_failure_stays_tracked(tmp_path, isolated):
+def test_launcher_when_real_handle_close_fails_then_terminal_failure_stays_tracked(
+    tmp_path, isolated
+):
     """RunHandle marks failed/released even when context resources remain live."""
     import importlib
 
@@ -417,10 +449,19 @@ def test_launcher_when_real_handle_close_fails_then_terminal_failure_stays_track
     from fontlab_glyport.receipt import ReceiptEnvironment
 
     calls = []
+
     def failed_close():
         calls.append("close")
         raise RuntimeError("owned resource still live")
-    handle = RunHandle(tmp_path / "owned.py", ExecutionHost(lambda operation: operation(), ReceiptEnvironment(None, None, None, None, None, None)), ExecutionOptions())
+
+    handle = RunHandle(
+        tmp_path / "owned.py",
+        ExecutionHost(
+            lambda operation: operation(),
+            ReceiptEnvironment(None, None, None, None, None, None),
+        ),
+        ExecutionOptions(),
+    )
     handle.context = SimpleNamespace(close=failed_close)
     handle.state = "active"
     scripts = tmp_path / "Scripts"
@@ -434,8 +475,12 @@ def test_launcher_when_real_handle_close_fails_then_terminal_failure_stays_track
     assert launcher.close_all() == ["RuntimeError: owned resource still live"]
     assert handle.state == "failed" and handle._released
     assert launcher.handles == [handle], "failed is not proof of released resources"
-    assert launcher.close_all(), "the subsequent no-op close must still report unresolved cleanup"
-    assert calls == ["close"], "RunHandle's failed cleanup cannot be retried through close"
+    assert launcher.close_all(), (
+        "the subsequent no-op close must still report unresolved cleanup"
+    )
+    assert calls == ["close"], (
+        "RunHandle's failed cleanup cannot be retried through close"
+    )
     assert launcher.activate(reload=True) is provider
     second = fake_src(tmp_path / "second")
     foreign = launch(deploy_launcher.deploy(scripts, src=second, name="second.py"))
@@ -443,6 +488,11 @@ def test_launcher_when_real_handle_close_fails_then_terminal_failure_stays_track
         foreign.activate()
     assert foreign.handles == [handle] and sys.path == paths
     assert sys.modules["fontlab_glyport"] is sys.modules["fly.gp"] is provider
-    assert sys.modules["fontlab_glyport.entrypoints"] is sys.modules["fly.gp.entrypoints"] is child
+    assert (
+        sys.modules["fontlab_glyport.entrypoints"]
+        is sys.modules["fly.gp.entrypoints"]
+        is child
+    )
     import fly
+
     assert vars(fly)["gp"] is provider

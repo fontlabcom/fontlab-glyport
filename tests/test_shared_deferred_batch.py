@@ -1,5 +1,6 @@
 # this_file: tests/test_shared_deferred_batch.py
 """The foreign host retains its policy around the shared scheduling mechanic."""
+
 from types import SimpleNamespace
 from typing import Any, ClassVar
 
@@ -48,14 +49,15 @@ def test_reaper_when_backend_namespace_reused_then_one_timer_and_legacy_queue_vi
     assert _Reaper.for_qt(SimpleNamespace(QtCore=qt.QtCore)) is one
     assert _Reaper.for_qt(make_host_qt()) is not one
     calls = []
-    host = SimpleNamespace(_reap=lambda: calls.append('reaped'))
-    one.schedule(host=host); one.schedule(host)
+    host = SimpleNamespace(_reap=lambda: calls.append("reaped"))
+    one.schedule(host=host)
+    one.schedule(host)
     assert one.hosts is one.pending and one.hosts == [host]
     old = one.hosts
     one.timer.fire()
-    assert calls == ['reaped'] and one.hosts == [] and old == [host]
+    assert calls == ["reaped"] and one.hosts == [] and old == [host]
     one.hosts = [host]
     assert one.pending == [host]
     one.timer.start()  # Direct legacy assignment alone does not arm the timer.
     one.timer.fire()
-    assert calls == ['reaped', 'reaped']
+    assert calls == ["reaped", "reaped"]

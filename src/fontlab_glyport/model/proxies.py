@@ -533,19 +533,19 @@ class CustomParameters(_Explicit, Sequence):
                 identities.add(identity)
                 records.append(
                     {
-                        'id': identity,
-                        'name': name,
-                        'value': deepcopy(actual[name]),
-                        'active': True,
+                        "id": identity,
+                        "name": name,
+                        "value": deepcopy(actual[name]),
+                        "active": True,
                     }
                 )
             return records
         return [
             {
-                'id': "legacy:" + key,
-                'name': key[len(self._prefix) :],
-                'value': deepcopy(lib[key]),
-                'active': True,
+                "id": "legacy:" + key,
+                "name": key[len(self._prefix) :],
+                "value": deepcopy(lib[key]),
+                "active": True,
             }
             for key in sorted(lib)
             if key.startswith(self._prefix)
@@ -705,10 +705,10 @@ class CustomParameters(_Explicit, Sequence):
             _unsupported("GSCustomParameter.repeated_or_cross_owner_insertion")
         rows = self._records()
         row = {
-            'id': str(uuid4()),
-            'name': parameter.name,
-            'value': parameter.value,
-            'active': parameter.active,
+            "id": str(uuid4()),
+            "name": parameter.name,
+            "value": parameter.value,
+            "active": parameter.active,
         }
         old = rows[index] if replace else None
         if replace:
@@ -1784,17 +1784,24 @@ class GSFont(_Proxy):
     def save(self, path: str | None = None, formatVersion=None, makeCopy=False) -> None:
         """Save a native document or copy; Glyphs serialization versions are unsupported."""
         if formatVersion is not None:
-            raise UnsupportedCapability("formatVersion is unsupported for native FontLab saves", capability="GSFont.save.formatVersion")
+            raise UnsupportedCapability(
+                "formatVersion is unsupported for native FontLab saves",
+                capability="GSFont.save.formatVersion",
+            )
         self._check()
         if self._undo_depth or self._undo_pending:
-            raise UnsupportedCapability("End pending changes before saving", capability="GSFont.save")
+            raise UnsupportedCapability(
+                "End pending changes before saving", capability="GSFont.save"
+            )
         self._model._backend.save_font(self._id, path, make_copy=makeCopy)
 
     def close(self, ignoreChanges: bool | None = None) -> None:
         """Close; unsaved edits require an explicit ignoreChanges=True argument."""
         self._check()
         if self._undo_depth or self._undo_pending:
-            raise UnsupportedCapability("End pending changes before closing", capability="GSFont.close")
+            raise UnsupportedCapability(
+                "End pending changes before closing", capability="GSFont.close"
+            )
         self._model._backend.close_font(self._id, ignore_changes=ignoreChanges is True)
 
     @property
@@ -1999,8 +2006,11 @@ class GSFont(_Proxy):
             return self._proxy(GSFontMaster, token, lambda: self.masters.info(token))
 
         return self._indexed(
-            "masters", lambda: self._data().masters, make, lambda m: (m.id, m.name),
-            append=self._append_master
+            "masters",
+            lambda: self._data().masters,
+            make,
+            lambda m: (m.id, m.name),
+            append=self._append_master,
         )
 
     def fontMasterForId_(self, master_id):
@@ -3469,6 +3479,7 @@ class GSGlyph(_Draft):
                     (self._id, layer_id),
                     lambda: self._font._model._backend.layer(self._id, layer_id),
                 )
+
             info = read()
             layer = self._font._proxy(GSLayer, info.id, read)
             layer._glyph = self
@@ -3490,7 +3501,8 @@ class GSLayer(_Proxy):
         self._check()
         if method in {"add_layer_extrema", "remove_layer_overlap"}:
             return getattr(self._font._model._backend, method)(
-                self._id, **options,
+                self._id,
+                **options,
                 undo_group=lambda: self._font.undo_group("Change layer"),
             )
         with self._font.undo_group("Change layer"):
@@ -3510,7 +3522,10 @@ class GSLayer(_Proxy):
             from .outline_geometry import _direction_paths, _draft
             from .pens import path_info
 
-            self.paths = [_draft(p) for p in _direction_paths(tuple(path_info(p) for p in self.paths))]
+            self.paths = [
+                _draft(p)
+                for p in _direction_paths(tuple(path_info(p) for p in self.paths))
+            ]
             return
         self._outline_edit("correct_layer_direction")
 
@@ -3520,9 +3535,16 @@ class GSLayer(_Proxy):
             from .outline_ops import _draft, _extreme_paths
             from .pens import path_info
 
-            self.paths = [_draft(p) for p in _extreme_paths(tuple(path_info(p) for p in self.paths), checkSelection)]
+            self.paths = [
+                _draft(p)
+                for p in _extreme_paths(
+                    tuple(path_info(p) for p in self.paths), checkSelection
+                )
+            ]
             return
-        self._outline_edit("add_layer_extrema", force=force, check_selection=checkSelection)
+        self._outline_edit(
+            "add_layer_extrema", force=force, check_selection=checkSelection
+        )
 
     def getPen(self):
         """Return a writing pen accepting fontTools segment and point commands."""
@@ -3550,12 +3572,18 @@ class GSLayer(_Proxy):
 
             from .pens import draw_info, path_info
 
-            info = replace(self._data(), paths=tuple(path_info(p) for p in self.paths),
-                           components=tuple(c._data() for c in self.components))
-            draw_info(info, pen, points=points, contours=contours, components=components)
+            info = replace(
+                self._data(),
+                paths=tuple(path_info(p) for p in self.paths),
+                components=tuple(c._data() for c in self.components),
+            )
+            draw_info(
+                info, pen, points=points, contours=contours, components=components
+            )
         else:
-            self._font._model._backend.draw_layer(self._id, pen, points=points,
-                                                 contours=contours, components=components)
+            self._font._model._backend.draw_layer(
+                self._id, pen, points=points, contours=contours, components=components
+            )
 
     def compareString(self):
         from .compatibility import compare_string
@@ -3699,10 +3727,12 @@ class GSLayer(_Proxy):
         from .background import GSBackgroundLayer
 
         backend = self._font._model._backend
+
         def read():
             return self._font._layer_info(
                 ("background", self._id), lambda: backend.background_layer(self._id)
             )
+
         result = self._font._proxy(GSBackgroundLayer, read().id, read)
         result._glyph = self.__dict__.get("_glyph")
         result._foreground = self
@@ -4204,20 +4234,31 @@ class GSLayer(_Proxy):
 
     def _selection_members(self):
         self._check()
-        return ([n for p in self.paths for n in p.nodes]
-                + list(self.anchors) + list(self.components) + list(self.guides))
+        return (
+            [n for p in self.paths for n in p.nodes]
+            + list(self.anchors)
+            + list(self.components)
+            + list(self.guides)
+        )
 
     def _check_selection_kind(self, element):
         if "_draft" in self.__dict__:
             return
         backend = self._font._model._backend
-        for cls, kind in ((GSAnchor, "anchor"), (GSComponent, "component"), (GSGuide, "guide")):
-            if isinstance(element, cls) and not getattr(backend, "supports_" + kind + "_selection", False):
+        for cls, kind in (
+            (GSAnchor, "anchor"),
+            (GSComponent, "component"),
+            (GSGuide, "guide"),
+        ):
+            if isinstance(element, cls) and not getattr(
+                backend, "supports_" + kind + "_selection", False
+            ):
                 _unsupported("GSLayer.selection." + kind + "Selection")
 
     @property
     def selection(self) -> ProxySequence:
         """Nodes, anchors, components and guides in collection order."""
+
         def selected():
             result = []
             for item in self._selection_members():
@@ -4228,6 +4269,7 @@ class GSLayer(_Proxy):
                 if item.selected:
                     result.append(item)
             return result
+
         return ProxySequence(selected)
 
     @selection.setter
@@ -4807,7 +4849,9 @@ class GSComponent(_Draft):
             a / oldx * sx if oldx else math.cos(angle) * sx,
             b / oldx * sx if oldx else math.sin(angle) * sx,
             c / oldy * sy if oldy else -math.sin(angle) * sy,
-            d / oldy * sy if oldy else math.cos(angle) * sy, x, y,
+            d / oldy * sy if oldy else math.cos(angle) * sy,
+            x,
+            y,
         )
 
     @property
@@ -4822,8 +4866,14 @@ class GSComponent(_Draft):
         angle = math.radians(float(value) - self.rotation)
         cosine, sine = math.cos(angle), math.sin(angle)
         a, b, c, d, x, y = self.transform
-        self.transform = (a*cosine-b*sine, a*sine+b*cosine,
-                          c*cosine-d*sine, c*sine+d*cosine, x, y)
+        self.transform = (
+            a * cosine - b * sine,
+            a * sine + b * cosine,
+            c * cosine - d * sine,
+            c * sine + d * cosine,
+            x,
+            y,
+        )
 
     @property
     def position(self) -> Point:

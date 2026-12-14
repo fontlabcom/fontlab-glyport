@@ -29,7 +29,9 @@ class SidebarSupport:
                 _sidebar_queue = provider_method(provider, "new_queue")()
                 cpu = provider_method(provider, "active_processor_count")()
                 half = unpack("f", pack("f", cpu / 2))[0]
-                _sidebar_queue.setMaxConcurrentOperationCount_(max(2, floor(half + 0.5)))
+                _sidebar_queue.setMaxConcurrentOperationCount_(
+                    max(2, floor(half + 0.5))
+                )
                 _sidebar_queue.setQualityOfService_(17)
                 _queue_initialized = True
 
@@ -134,18 +136,32 @@ class SidebarSupport:
 
     @property
     def hidden(self):
-        return provider_method(self._provider, "defaults_bool_for_key")(self.hiddenKey())
+        return provider_method(self._provider, "defaults_bool_for_key")(
+            self.hiddenKey()
+        )
 
     def setHidden_(self, value):
-        provider_method(self._provider, "defaults_set_bool_for_key")(value, self.hiddenKey())
+        provider_method(self._provider, "defaults_set_bool_for_key")(
+            value, self.hiddenKey()
+        )
 
     def copyWithZone_(self, zone):
         result = type(self)()
         result._provider = self._provider
         for name in (
-            "name", "identifier", "coverage", "codes", "infos", "iconName",
-            "predicate", "preset", "itemType", "editable", "suppressCount",
-            "cell", "filePath",
+            "name",
+            "identifier",
+            "coverage",
+            "codes",
+            "infos",
+            "iconName",
+            "predicate",
+            "preset",
+            "itemType",
+            "editable",
+            "suppressCount",
+            "cell",
+            "filePath",
         ):
             setattr(result, name, getattr(self, name))
         if self.shallHaveCount == -2:

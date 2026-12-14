@@ -678,7 +678,9 @@ class LibLayerlessGlyph(LayerlessGlyph):
         return self._layers[name]
 
 
-def test_lib_when_font_glyph_layer_then_plain_copies_and_assignment(native, monkeypatch):
+def test_lib_when_font_glyph_layer_then_plain_copies_and_assignment(
+    native, monkeypatch
+):
     module, calls, _, _ = native
     package = LibPackage(9, calls, glyph_count=1, master_count=1)
     module.flWorkspace = None

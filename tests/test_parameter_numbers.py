@@ -164,7 +164,10 @@ numbers = import_module('fontlab_glyport.model.parameter_numbers')
 assert numbers.normalize(0.5) == 0.5
 """
     process = subprocess.run(
-        [sys.executable, "-B", "-c", code], capture_output=True, text=True, timeout=10,
+        [sys.executable, "-B", "-c", code],
+        capture_output=True,
+        text=True,
+        timeout=10,
         check=False,
     )
     assert process.returncode == 0, process.stdout + process.stderr

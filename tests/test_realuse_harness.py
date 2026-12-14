@@ -595,7 +595,9 @@ def test_sigterm_handler_when_signalled_then_raises_into_call_deferred():
 
 def test_main_when_started_then_installs_the_sigterm_handler(monkeypatch, tmp_path):
     run_realuse = load("run_realuse")
-    monkeypatch.setattr(run_realuse, "require_workspace", lambda: tmp_path)  # fake native boundary
+    monkeypatch.setattr(
+        run_realuse, "require_workspace", lambda: tmp_path
+    )  # fake native boundary
     installed = []
     monkeypatch.setattr(run_realuse.signal, "signal", lambda *a: installed.append(a))
     monkeypatch.setattr(
@@ -616,7 +618,9 @@ def test_main_when_interrupted_outside_deferred_work_then_stops_the_batch(
     monkeypatch, tmp_path
 ):
     run_realuse = load("run_realuse")
-    monkeypatch.setattr(run_realuse, "require_workspace", lambda: tmp_path)  # fake native boundary
+    monkeypatch.setattr(
+        run_realuse, "require_workspace", lambda: tmp_path
+    )  # fake native boundary
     started = []
 
     class FakeRun:
@@ -712,7 +716,9 @@ def test_finish_when_busy_and_writing_the_receipt_fails_then_3(tmp_path, monkeyp
 
 def test_main_when_busy_and_finish_interrupted_then_3(monkeypatch, tmp_path):
     run_realuse = load("run_realuse")
-    monkeypatch.setattr(run_realuse, "require_workspace", lambda: tmp_path)  # fake native boundary
+    monkeypatch.setattr(
+        run_realuse, "require_workspace", lambda: tmp_path
+    )  # fake native boundary
 
     class BusyRun:
         def __init__(self, target, out, scratch):
@@ -744,7 +750,9 @@ def test_fontlab_exit_when_busy_and_close_interrupted_then_host_still_busy_kept(
     import types
 
     common = load("realuse_common")
-    monkeypatch.setattr(common, "require_workspace", lambda: tmp_path)  # fake native boundary
+    monkeypatch.setattr(
+        common, "require_workspace", lambda: tmp_path
+    )  # fake native boundary
     src = str(common.REPO / "src")
     info = {
         "python": "3.11",
@@ -798,7 +806,9 @@ def test_synchronous_call_when_session_lost_then_busy_no_teardown_and_exit_3(
     import types
 
     common = load("realuse_common")
-    monkeypatch.setattr(common, "require_workspace", lambda: tmp_path)  # fake native boundary
+    monkeypatch.setattr(
+        common, "require_workspace", lambda: tmp_path
+    )  # fake native boundary
     run_realuse = load("run_realuse")
     src = str(common.REPO / "src")
     info = {

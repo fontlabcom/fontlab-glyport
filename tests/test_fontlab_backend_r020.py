@@ -45,7 +45,9 @@ def font(native, monkeypatch):  # noqa: F811
     package.features = Layout()
     sent = []
     module.flItems = lambda: SimpleNamespace(
-        notifyChangesApplied=lambda name, items, recursive=False: sent.append((name, list(items)))
+        notifyChangesApplied=lambda name, items, recursive=False: sent.append(
+            (name, list(items))
+        )
     )
     module.flWorkspace = None
     install_font_window(monkeypatch, module, package)

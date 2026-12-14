@@ -1,6 +1,7 @@
 ---
 this_file: src_docs/md/guides/glyph-descriptions.md
 ---
+
 # Read stored glyph descriptions
 
 `GSGlyphInfo.desc` returns the description stored on the selected metadata record.
@@ -9,8 +10,7 @@ description from a glyph name or Python's Unicode database.
 
 In FontLab, access the public facade on the GUI thread. To share an activated
 session, call `gp.activate()` after `from fly import gp` and before the public
-import below. Outside FontLab, first call `import fly.gp.GlyphsApp as gs;
-gs.use_backend(backend, profile="glyphs4")` with an explicit backend, before
+import below. Outside FontLab, first call `import fly.gp.GlyphsApp as gs; gs.use_backend(backend, profile="glyphs4")` with an explicit backend, before
 accessing `Glyphs`. See [ordinary imports and backend binding](https://github.com/fontlabcom/fontlab-glyport/blob/main/src_docs/md/glyphs-cocoa-and-vanilla.md#ordinary-glyphs-imports).
 
 Query the global metadata explicitly:

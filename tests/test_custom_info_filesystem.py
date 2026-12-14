@@ -82,7 +82,10 @@ def test_scandir_provider_order_is_preserved_and_closed_on_resolution_error(
     scan = Scan()
     monkeypatch.setattr(fs.os, "scandir", lambda path: scan)
     monkeypatch.setattr(fs, "_finder_flags", lambda *args, **kwargs: 0)
-    with pytest.raises(RuntimeError, match="owned resolve"), fs.directory_entries("/owned") as entries:
+    with (
+        pytest.raises(RuntimeError, match="owned resolve"),
+        fs.directory_entries("/owned") as entries,
+    ):
         assert list(entries) == ["/owned/z", "/owned/a"]
         raise RuntimeError("owned resolve")
     assert scan.closed is True

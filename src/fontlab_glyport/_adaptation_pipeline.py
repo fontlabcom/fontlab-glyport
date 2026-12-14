@@ -89,7 +89,19 @@ def _pipeline(
         data = output.encode(encoding)
         origins = compose(original, output, origins)
         mapping = serialize(original, output, origins)
-        return data, [{"id": "py2.legacy_methods", "reason": "Preserve existing attributes; emulate missing dictionary legacy methods", "input_sha256": _hash(raw), "output_sha256": _hash(data)}], [], [mapping, mapping]
+        return (
+            data,
+            [
+                {
+                    "id": "py2.legacy_methods",
+                    "reason": "Preserve existing attributes; emulate missing dictionary legacy methods",
+                    "input_sha256": _hash(raw),
+                    "output_sha256": _hash(data),
+                }
+            ],
+            [],
+            [mapping, mapping],
+        )
     # fissix otherwise writes grammar pickles to the user's global cache on import.
     import fissix
 

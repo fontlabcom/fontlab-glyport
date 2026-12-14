@@ -1,5 +1,6 @@
 # this_file: tests/test_info_sidebar_support.py
 """Independent owned SidebarItem state/ordering oracles from retained C/ARM."""
+
 import gc
 from types import SimpleNamespace
 
@@ -45,14 +46,24 @@ def owned():
     return item
 
 
-@pytest.mark.parametrize("selector,field", [
-    ("setName_", "name"), ("setIdentifier_", "identifier"),
-    ("setPredicate_", "predicate"), ("setIconName_", "iconName"),
-    ("setCodes_", "codes"), ("setFilePath_", "filePath"),
-    ("setBadgeString_", "badgeString"), ("setUnicharString_", "unicharString"),
-    ("setCellType_", "cellType"), ("setParent_", "parent"),
-])
-def test_retaining_setters_preserve_identity_without_count_or_parent_notification(selector, field):
+@pytest.mark.parametrize(
+    "selector,field",
+    [
+        ("setName_", "name"),
+        ("setIdentifier_", "identifier"),
+        ("setPredicate_", "predicate"),
+        ("setIconName_", "iconName"),
+        ("setCodes_", "codes"),
+        ("setFilePath_", "filePath"),
+        ("setBadgeString_", "badgeString"),
+        ("setUnicharString_", "unicharString"),
+        ("setCellType_", "cellType"),
+        ("setParent_", "parent"),
+    ],
+)
+def test_retaining_setters_preserve_identity_without_count_or_parent_notification(
+    selector, field
+):
     item, value = owned(), object()
     getattr(item, selector)(value)
     assert getattr(item, field) is value
@@ -72,8 +83,17 @@ def test_native_preset_and_existing_default_are_same_slot_and_cell_alias():
     assert item.cellType == "OldCell"
 
 
-@pytest.mark.parametrize("identifier,expected", [(None, "GSSidebarItemHidden_(null)"), ("", "GSSidebarItemHidden_"), ("a/b", "GSSidebarItemHidden_a/b")])
-def test_hidden_uses_current_identifier_shared_defaults_and_does_not_cache(identifier, expected):
+@pytest.mark.parametrize(
+    "identifier,expected",
+    [
+        (None, "GSSidebarItemHidden_(null)"),
+        ("", "GSSidebarItemHidden_"),
+        ("a/b", "GSSidebarItemHidden_a/b"),
+    ],
+)
+def test_hidden_uses_current_identifier_shared_defaults_and_does_not_cache(
+    identifier, expected
+):
     item = owned()
     item.identifier = identifier
     assert item.hiddenKey() == expected
@@ -93,15 +113,23 @@ def test_hidden_missing_default_primitive_fails_explicitly():
         item.setHidden_(True)
 
 
-@pytest.mark.parametrize("identifier,expected", [("LANGUAGES", True), ("FILTERS", True), ("Languages", False), (None, False)])
-def test_can_add_computes_exact_header_names_independent_of_setter(identifier, expected):
+@pytest.mark.parametrize(
+    "identifier,expected",
+    [("LANGUAGES", True), ("FILTERS", True), ("Languages", False), (None, False)],
+)
+def test_can_add_computes_exact_header_names_independent_of_setter(
+    identifier, expected
+):
     item = owned()
     item.identifier = identifier
     item.setCanAdd_(not expected)
     assert item.canAdd() is expected
 
 
-@pytest.mark.parametrize("count,expected,answer", [(-2, 1, True), (0, 0, False), (2, 3, True), (3, 3, False), (4, 3, False)])
+@pytest.mark.parametrize(
+    "count,expected,answer",
+    [(-2, 1, True), (0, 0, False), (2, 3, True), (3, 3, False), (4, 3, False)],
+)
 def test_has_expected_count_and_noop_setter(count, expected, answer):
     item = owned()
     item.count, item.shallHaveCount = count, expected
@@ -136,6 +164,7 @@ def test_nil_array_insert_still_reparents_and_remove_is_noop():
 def test_copy_uses_runtime_subclass_recursive_child_copy_shallow_metadata_error_sentinel():
     class Child(SidebarItem):
         pass
+
     item, child = Child(), owned()
     item._provider = child._provider
     item.name, item.coverage, item.infos = "Owned", ["A"], [object()]
@@ -146,12 +175,27 @@ def test_copy_uses_runtime_subclass_recursive_child_copy_shallow_metadata_error_
     item.setSubItems_([child])
     result = item.copyWithZone_(None)
     assert type(result) is Child and result is not item
-    for field in ("name", "coverage", "infos", "codes", "filePath", "cell", "predicate"):
+    for field in (
+        "name",
+        "coverage",
+        "infos",
+        "codes",
+        "filePath",
+        "cell",
+        "predicate",
+    ):
         assert getattr(result, field) is getattr(item, field)
     assert result.subItems is not item.subItems and result.subItems[0] is not child
     assert child.parent is item and result.subItems[0].parent is result
     assert (result.count, result.shallHaveCount, result.badgeString) == (-1, -1, None)
-    assert result.active is False and result.unicharString is result.missingInfos is result.parent is result.font is None
+    assert (
+        result.active is False
+        and result.unicharString
+        is result.missingInfos
+        is result.parent
+        is result.font
+        is None
+    )
     item.shallHaveCount = -2
     result = item.copyWithZone_(None)
     assert (result.count, result.shallHaveCount, result.badgeString) == (6, -2, "6/10")
@@ -173,8 +217,10 @@ def test_set_predicate_format_retains_prior_on_marked_error_and_enqueues_alert_o
 
 def test_set_predicate_format_does_not_catch_unmarked_python_error():
     item = owned()
+
     def fail(text):
         raise ValueError("owned")
+
     item._provider.compile_predicate = fail
     with pytest.raises(ValueError, match="owned"):
         item.setPredicateFormat_("bad")
@@ -193,7 +239,12 @@ def test_weak_font_delayed_callback_reads_current_font_and_children_are_forwarde
     item.updateCount_ = lambda font: seen.append(font)
     item._provider.pending[0]()
     assert seen == [second]
-    assert events == [("expand", "first"), ("child", "first"), ("expand", "second"), ("child", "second")]
+    assert events == [
+        ("expand", "first"),
+        ("child", "first"),
+        ("expand", "second"),
+        ("child", "second"),
+    ]
     assert item.font is child.font is second
     seen.clear()
     del second
@@ -206,6 +257,7 @@ def test_weak_font_delayed_callback_reads_current_font_and_children_are_forwarde
 class SimpleFont:
     def __init__(self, manager):
         self.manager = manager
+
     def glyphsInfo(self):
         return self.manager
 
@@ -307,11 +359,22 @@ def test_expand_colon_ranges_inclusive_no_dedup_and_retains_resolved_row_identit
     item.coverage = coverage
     item.expandNameList_(manager)
     assert item.coverage is coverage and item.infos == [a, b, c, a]
-    assert manager.lookups == [("name", "A"), ("name", "C"), ("code", "0041"), ("code", "0042"), ("code", "0043"), ("name", "A")]
+    assert manager.lookups == [
+        ("name", "A"),
+        ("name", "C"),
+        ("code", "0041"),
+        ("code", "0042"),
+        ("code", "0043"),
+        ("name", "A"),
+    ]
 
 
-@pytest.mark.parametrize("left,right", [("0043", "0041"), ("10FFFF", "10FFFF"), ("FFFFFFFF", "0041")])
-def test_expand_valid_unicode_endpoints_invalid_range_is_dropped_without_whole_token_lookup(left, right):
+@pytest.mark.parametrize(
+    "left,right", [("0043", "0041"), ("10FFFF", "10FFFF"), ("FFFFFFFF", "0041")]
+)
+def test_expand_valid_unicode_endpoints_invalid_range_is_dropped_without_whole_token_lookup(
+    left, right
+):
     item, manager = pipeline(), Manager()
     manager.names.update(a=info("a", left), b=info("b", right))
     item.coverage, item.infos = ["a:b"], [object()]
@@ -325,11 +388,27 @@ def test_expand_missing_endpoint_unicode_falls_back_to_original_name_and_new_rec
     item.coverage = ["a:b", "owned.unknown"]
     item.expandNameList_(manager)
     assert [row.name for row in item.infos] == ["a:b", "owned.unknown"]
-    assert manager.lookups == [("name", "a"), ("name", "b"), ("name", "a:b"), ("name", "owned.unknown")]
+    assert manager.lookups == [
+        ("name", "a"),
+        ("name", "b"),
+        ("name", "a:b"),
+        ("name", "owned.unknown"),
+    ]
 
 
-@pytest.mark.parametrize("name,locked,copied,renamed", [("AB", True, True, True), ("AB", False, False, True), ("A", True, False, False), ("éB", True, False, False), ("1B", True, False, False)])
-def test_expand_ascii_first_scalar_and_length_gate_copies_only_locked_alias(name, locked, copied, renamed):
+@pytest.mark.parametrize(
+    "name,locked,copied,renamed",
+    [
+        ("AB", True, True, True),
+        ("AB", False, False, True),
+        ("A", True, False, False),
+        ("éB", True, False, False),
+        ("1B", True, False, False),
+    ],
+)
+def test_expand_ascii_first_scalar_and_length_gate_copies_only_locked_alias(
+    name, locked, copied, renamed
+):
     item, manager = pipeline(), Manager()
     record = info("canonical", locked=locked)
     manager.names[name] = record
@@ -369,7 +448,15 @@ def drain(provider):
         provider.pending.pop(0)()
 
 
-@pytest.mark.parametrize("kind,count,expected,badge", [("infos", 2, 2, "✓"), ("predicate", 7, -2, "7"), ("codes", 4, 3, "4/3"), ("empty", -2, -2, None)])
+@pytest.mark.parametrize(
+    "kind,count,expected,badge",
+    [
+        ("infos", 2, 2, "✓"),
+        ("predicate", 7, -2, "7"),
+        ("codes", 4, 3, "4/3"),
+        ("empty", -2, -2, None),
+    ],
+)
 def test_count_precedence_and_main_publication(kind, count, expected, badge):
     item = pipeline()
     font = SimpleNamespace(all=[object()])
@@ -386,25 +473,51 @@ def test_count_precedence_and_main_publication(kind, count, expected, badge):
     item._provider.pending.pop(0)()
     assert item.badgeString == "✓"
     item._provider.pending.pop(0)()
-    assert (item.count, item.shallHaveCount, item.badgeString) == (count, expected, badge)
+    assert (item.count, item.shallHaveCount, item.badgeString) == (
+        count,
+        expected,
+        badge,
+    )
     assert item.calculating is False
     changes = [event for event in item._provider.events if event[0] in ("will", "did")]
-    assert changes == [("will", "hasShallHaveCount", -1, -1), ("did", "hasShallHaveCount", count, expected)]
+    assert changes == [
+        ("will", "hasShallHaveCount", -1, -1),
+        ("did", "hasShallHaveCount", count, expected),
+    ]
 
 
 def test_nil_font_count_does_nothing_and_does_not_clear_calculating():
     item = pipeline()
     item.calculating = True
     item.updateCount_(None)
-    assert item._provider.events == [] and item._provider.pending == [] and item.calculating
+    assert (
+        item._provider.events == []
+        and item._provider.pending == []
+        and item.calculating
+    )
 
 
-@pytest.mark.parametrize("count,expected,children,badge", [(0, -2, None, "0"), (3, 0, [SidebarItem()], None), (-2, -2, None, None), (8, 10, None, "8/10"), (10, 10, None, "✓")])
-def test_publish_badges_use_current_leaf_and_skip_kvo_when_counts_equal(count, expected, children, badge):
+@pytest.mark.parametrize(
+    "count,expected,children,badge",
+    [
+        (0, -2, None, "0"),
+        (3, 0, [SidebarItem()], None),
+        (-2, -2, None, None),
+        (8, 10, None, "8/10"),
+        (10, 10, None, "✓"),
+    ],
+)
+def test_publish_badges_use_current_leaf_and_skip_kvo_when_counts_equal(
+    count, expected, children, badge
+):
     item = pipeline()
     item.count, item.shallHaveCount, item.subItems = count, expected, children
     item._publish_count(count, expected)
-    assert item.badgeString == badge and item._provider.events == [] and not item.calculating
+    assert (
+        item.badgeString == badge
+        and item._provider.events == []
+        and not item.calculating
+    )
 
 
 def test_predicate_count_exception_deduplicates_by_predicate_format_then_publishes_sentinel():
@@ -419,7 +532,10 @@ def test_predicate_count_exception_deduplicates_by_predicate_format_then_publish
     errors = [event[1] for event in item._provider.events if event[0] == "error"]
     assert len(errors) == 1 and errors[0].code() == 992
     assert errors[0].domain() == "GSGlyphsDomain"
-    assert errors[0].localizedDescription() == "Invalid filter in sidebar: Owned count error"
+    assert (
+        errors[0].localizedDescription()
+        == "Invalid filter in sidebar: Owned count error"
+    )
     assert errors[0].localizedFailureReason() == "distinct owned failure 17"
     assert (item.count, item.shallHaveCount, item.badgeString) == (-2, -2, None)
 
@@ -432,8 +548,10 @@ def test_unmarked_count_error_and_infos_native_error_propagate_without_publish()
         item.updateCount_(SimpleNamespace(all=[]))
     assert len(item._provider.pending) == 1
     item.infos = [info("A")]
+
     def fail(font, infos):
         raise InfoNativeException("infos outside predicate catch")
+
     item._provider.sidebar_count_infos = fail
     with pytest.raises(InfoNativeException, match="outside"):
         item.updateCount_(SimpleNamespace(all=[]))
@@ -447,13 +565,19 @@ def test_smallcaps_exact_predicates_replace_infos_with_existing_sc_records_keep_
     manager.names["A.sc"] = a
     font = SimpleFont(manager)
     font.all = [object()]
-    item._provider.filtered = [[SimpleNamespace(name="A"), SimpleNamespace(name="B")], [object()]]
+    item._provider.filtered = [
+        [SimpleNamespace(name="A"), SimpleNamespace(name="B")],
+        [object()],
+    ]
     item.updateCount_(font)
     drain(item._provider)
     assert (item.count, item.shallHaveCount, item.badgeString) == (1, 2, "1/2")
     assert item.infos == [a] and item.infos[0] is a and item.missingInfos is None
     formats = [event[1] for event in item._provider.events if event[0] == "compile"]
-    assert formats == ["(case == 2) AND NOT (name contains '.0') AND (export == True)", "case == 3"]
+    assert formats == [
+        "(case == 2) AND NOT (name contains '.0') AND (export == True)",
+        "case == 3",
+    ]
 
 
 def test_smallcaps_marked_failure_logs_then_publishes_partial_prior_count_state():
@@ -464,25 +588,40 @@ def test_smallcaps_marked_failure_logs_then_publishes_partial_prior_count_state(
     item.updateCount_(SimpleNamespace(all=[]))
     drain(item._provider)
     assert (item.count, item.shallHaveCount) == (4, 1)
-    assert ("log", "Error computing Smallcaps count: owned small error") in item._provider.events
+    assert (
+        "log",
+        "Error computing Smallcaps count: owned small error",
+    ) in item._provider.events
 
 
-@pytest.mark.parametrize("cpu,limit", [(0, 2), (1, 2), (4, 2), (5, 3), (7, 4), (8, 4), (9, 5)])
-def test_class_queue_once_uses_float32_half_and_arm_nearest_away(cpu, limit, monkeypatch):
+@pytest.mark.parametrize(
+    "cpu,limit", [(0, 2), (1, 2), (4, 2), (5, 3), (7, 4), (8, 4), (9, 5)]
+)
+def test_class_queue_once_uses_float32_half_and_arm_nearest_away(
+    cpu, limit, monkeypatch
+):
     import fontlab_glyport.glyphsapp.info_sidebar_support as support
     from fontlab_glyport.glyphsapp.info_runtime import using_info_provider
+
     monkeypatch.setattr(support, "_queue_initialized", False)
     monkeypatch.setattr(support, "_sidebar_queue", None)
     events = []
+
     class Queue:
         def setMaxConcurrentOperationCount_(self, value):
             events.append(("limit", value))
+
         def setQualityOfService_(self, value):
             events.append(("qos", value))
+
     queue = Queue()
-    provider = SimpleNamespace(new_queue=lambda: queue, active_processor_count=lambda: cpu)
+    provider = SimpleNamespace(
+        new_queue=lambda: queue, active_processor_count=lambda: cpu
+    )
+
     class Subclass(SidebarItem):
         pass
+
     with using_info_provider(provider):
         assert Subclass.initialize() is None
     SidebarItem.initialize()
@@ -512,7 +651,12 @@ def test_raw_flags_reset_and_keypath_selectors_have_source_no_side_effects():
     item.setItemType_(3)
     item.setIsCalculating_(True)
     item.setSuppressCount_(True)
-    assert item.active and item.itemType == 3 and item.isCalculating() and item.isSuppressingCount()
+    assert (
+        item.active
+        and item.itemType == 3
+        and item.isCalculating()
+        and item.isSuppressingCount()
+    )
     item.resetCounter()
     assert item._provider.events == []
     item.setIsCalculating_(False)
@@ -532,7 +676,9 @@ def test_trigger_dispatches_actual_selector_overrides_and_checks_stored_suppress
     events = []
     item.isCalculating = lambda: events.append("read") or False
     original = item.setIsCalculating_
-    item.setIsCalculating_ = lambda value: events.append(("set", value)) or original(value)
+    item.setIsCalculating_ = lambda value: (
+        events.append(("set", value)) or original(value)
+    )
     item.calculating, item.suppressCount = 2, 2
     item.triggerUpdateCount()
     assert events == ["read", ("set", True)]
@@ -541,34 +687,45 @@ def test_trigger_dispatches_actual_selector_overrides_and_checks_stored_suppress
 
 def test_dictionary_construction_uses_actual_setters_in_source_order():
     events = []
+
     class Row(SidebarItem):
         def setName_(self, value):
             events.append(("name", value))
             super().setName_(value)
+
         def setIdentifier_(self, value):
             events.append(("id", value))
             super().setIdentifier_(value)
+
         def setIconName_(self, value):
             events.append(("icon", value))
             super().setIconName_(value)
+
         def setPredicate_(self, value):
             events.append(("predicate", value))
             super().setPredicate_(value)
+
     provider = PipelineProvider()
     row = Row.from_dict({"name": "Owned", "predicate": "ok"}, provider)
-    assert events == [("name", "Owned"), ("id", "Owned"), ("icon", None), ("predicate", row.predicate)]
+    assert events == [
+        ("name", "Owned"),
+        ("id", "Owned"),
+        ("icon", None),
+        ("predicate", row.predicate),
+    ]
     assert row.preset is row.default is False
 
 
 def test_marked_set_predicate_failure_on_nil_format_is_outside_compile_handler():
     item = owned()
+
     def fail(value):
         raise InfoNativeException("nil setter outside handler")
+
     item.setPredicate_ = fail
     with pytest.raises(InfoNativeException, match="outside"):
         item.setPredicateFormat_(None)
     assert item._provider.pending == []
-
 
 
 def test_expand_reloads_unicode_after_length_checks_and_skips_end_conversion_for_large_current_start():
@@ -577,9 +734,11 @@ def test_expand_reloads_unicode_after_length_checks_and_skips_end_conversion_for
     manager.names.update(a=start, b=end)
     stream = iter(["0041", "0042", "10FFFF"])
     calls = []
+
     def value(record, field):
         calls.append((record, field))
         return next(stream)
+
     item._provider.sidebar_info_value = value
     item.coverage = ["a:b"]
     item.expandNameList_(manager)
@@ -591,4 +750,9 @@ def test_expand_reloads_unicode_after_length_checks_and_skips_end_conversion_for
     manager.codes["0043"] = record
     item.expandNameList_(manager)
     assert item.infos == [record]
-    assert calls == [(start, "unicode"), (end, "unicode"), (start, "unicode"), (end, "unicode")]
+    assert calls == [
+        (start, "unicode"),
+        (end, "unicode"),
+        (start, "unicode"),
+        (end, "unicode"),
+    ]

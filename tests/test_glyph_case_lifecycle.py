@@ -297,7 +297,10 @@ def test_case_when_rename_storage_fails_then_name_and_state_restored(
         raise RuntimeError("owned lib failure")
 
     monkeypatch.setattr(glyph._font._model._backend, "set_lib", refuse)
-    with pytest.raises(RuntimeError, match="owned lib failure"), selected_lifecycle_info(glyph, case_lifecycle_info):
+    with (
+        pytest.raises(RuntimeError, match="owned lib failure"),
+        selected_lifecycle_info(glyph, case_lifecycle_info),
+    ):
         glyph.name = "f_f_i"
     assert (glyph.name, glyph.unicode, glyph.case) == ("A", "0041", 3), (
         "A failed case refresh must roll back the successful rename"
@@ -337,7 +340,10 @@ def test_case_when_update_storage_fails_then_unicode_and_state_preserved(
         raise RuntimeError("owned lib failure")
 
     monkeypatch.setattr(glyph._font._model._backend, "set_lib", refuse)
-    with pytest.raises(RuntimeError, match="owned lib failure"), selected_lifecycle_info(glyph, case_lifecycle_info):
+    with (
+        pytest.raises(RuntimeError, match="owned lib failure"),
+        selected_lifecycle_info(glyph, case_lifecycle_info),
+    ):
         glyph.updateGlyphInfo(changeName=False)
     assert (glyph.name, glyph.unicode, glyph.case) == ("A", "0042", 3), (
         "A new case-write failure must not leave a partially updated Unicode"
@@ -364,7 +370,10 @@ def test_case_when_rename_recovery_fails_then_both_errors_retained(
 
     monkeypatch.setattr(backend, "set_lib", refuse_lib)
     monkeypatch.setattr(backend, "rename_glyph", refuse_recovery)
-    with pytest.raises(PartialFailure) as caught, selected_lifecycle_info(glyph, case_lifecycle_info):
+    with (
+        pytest.raises(PartialFailure) as caught,
+        selected_lifecycle_info(glyph, case_lifecycle_info),
+    ):
         glyph.name = "f_f_i"
     assert [str(error) for error in caught.value.errors] == [
         "owned lib failure",
@@ -430,7 +439,10 @@ def test_case_when_update_recovery_fails_then_both_errors_retained(
 
     monkeypatch.setattr(backend, "set_lib", refuse_lib)
     monkeypatch.setattr(backend, "set_glyph_unicodes", refuse_recovery)
-    with pytest.raises(PartialFailure) as caught, selected_lifecycle_info(glyph, case_lifecycle_info):
+    with (
+        pytest.raises(PartialFailure) as caught,
+        selected_lifecycle_info(glyph, case_lifecycle_info),
+    ):
         glyph.updateGlyphInfo(changeName=False)
     assert [str(error) for error in caught.value.errors] == [
         "owned lib failure",

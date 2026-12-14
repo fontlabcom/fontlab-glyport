@@ -125,7 +125,9 @@ def adapt_source(
         # A published entry always has its manifest; a key directory without one
         # was emptied by temp cleaning (or never completed), so rebuild it.
         shutil.rmtree(root, ignore_errors=True)
-        data, records, diagnostics, maps = _pipeline(raw, owner, legacy_methods=profile == "glyphs2")
+        data, records, diagnostics, maps = _pipeline(
+            raw, owner, legacy_methods=profile == "glyphs2"
+        )
         if selection.profile == "auto":
             diagnostics.extend(
                 {

@@ -23,7 +23,9 @@ def _page_class(base: type) -> type:
     class Page(base):
         _owner = None
 
-        resizeEvent = resize_event_handler(base, lambda widget: widget._owner, "_resized")
+        resizeEvent = resize_event_handler(
+            base, lambda widget: widget._owner, "_resized"
+        )
 
     return Page
 

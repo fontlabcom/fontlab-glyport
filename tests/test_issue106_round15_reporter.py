@@ -17,6 +17,7 @@ def test_view_coordinate_reporter_hooks_register_draw_and_release_layer():
         reporter_background_phase = AFTER_NATIVE_LAYER
 
     host, calls, errors, diagnostics = OverlayHost(), [], [], []
+
     def paint_scope(context):
         painter, scope = _scope(base=(2, 0, 0, -2, 5, 80))
         painter.device = lambda: NS(width=lambda: 400, height=lambda: 300)
@@ -61,7 +62,9 @@ def test_view_coordinate_reporter_hooks_register_draw_and_release_layer():
     host.paint(AFTER_NATIVE_LAYER, layer, scale=2)
     assert not errors
     assert {call[0] for call in calls} == {"foreground", "background"}
-    assert all(call[1:] == (layer, 2, (5, 220), (1, 0, 0, -1, 0, 300)) for call in calls)
+    assert all(
+        call[1:] == (layer, 2, (5, 220), (1, 0, 0, -1, 0, 300)) for call in calls
+    )
     assert handle.plugin.activeLayer() is None
     assert [diagnostic.code for diagnostic in diagnostics] == [
         "REPORTER_BACKGROUND_AS_OVERLAY"

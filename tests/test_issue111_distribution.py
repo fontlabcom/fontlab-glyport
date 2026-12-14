@@ -254,7 +254,9 @@ def test_artifacts_when_built_then_metadata_preserves_extras_entrypoint_and_read
         assert "1.2.10" in app_requirement.specifier, (
             "The genuine reviewed App candidate must satisfy the floor"
         )
-        assert "1.2.9" not in app_requirement.specifier, "App 1.2.10 is the release floor (own_menu seam)"
+        assert "1.2.9" not in app_requirement.specifier, (
+            "App 1.2.10 is the release floor (own_menu seam)"
+        )
         assert "0.2.26.dev0" not in app_requirement.specifier, (
             "Retain the stricter whole-cohort floor; qtsafe alone is insufficient"
         )

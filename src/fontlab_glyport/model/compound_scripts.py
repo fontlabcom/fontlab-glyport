@@ -9,7 +9,37 @@ from importlib import resources
 from ..errors import UnsupportedCapability
 
 INDIC_SCRIPTS = frozenset(
-    ["devanagari", "dev2", "deva", "oriya", "ory2", "kannada", "knd2", "knda", "malayalam", "mlm2", "gujarati", "gujr", "telugu", "telu", "gurmukhi", "guru", "gur2", "tamil", "taml", "tml2", "khmer", "khmr", "bengali", "beng", "cham", "chakma", "cakm", "sharada", "shrd"]
+    [
+        "devanagari",
+        "dev2",
+        "deva",
+        "oriya",
+        "ory2",
+        "kannada",
+        "knd2",
+        "knda",
+        "malayalam",
+        "mlm2",
+        "gujarati",
+        "gujr",
+        "telugu",
+        "telu",
+        "gurmukhi",
+        "guru",
+        "gur2",
+        "tamil",
+        "taml",
+        "tml2",
+        "khmer",
+        "khmr",
+        "bengali",
+        "beng",
+        "cham",
+        "chakma",
+        "cakm",
+        "sharada",
+        "shrd",
+    ]
 )
 
 

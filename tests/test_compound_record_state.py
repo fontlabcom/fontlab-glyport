@@ -26,9 +26,9 @@ def records(monkeypatch):
         monkeypatch.setattr(
             glyph_metadata,
             "name_info",
-            lambda name, **kw: glyph_metadata._fill_production(rows[name])
-            if name in rows
-            else None,
+            lambda name, **kw: (
+                glyph_metadata._fill_production(rows[name]) if name in rows else None
+            ),
         )
         return rows
 

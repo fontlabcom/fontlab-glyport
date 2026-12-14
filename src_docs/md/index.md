@@ -4,7 +4,6 @@ this_file: src_docs/md/index.md
 
 # Glyport
 
-
 Run supported Glyphs scripts and plugins in FontLab with the `fontlab_glyport` Python package. Glyport adapts imports, selected Glyphs APIs, Python 2 source, plugin lifecycle and Cocoa/Vanilla UI routes. Unsupported capabilities raise explicit errors; complete Glyphs conformance remains open. User-facing examples require `fontlab-fly>=1.3.0` alongside Glyport and its declared dependencies. Fly shares the canonical provider modules; Glyport library code keeps direct imports to avoid a dependency cycle.
 
 ## Install
@@ -17,14 +16,14 @@ Install the Glyport distribution and its matching reviewed App wheel with uv int
 
 Do not change FontLab's live environment without the owner's instruction; choose that interpreter explicitly. Installation includes `fissix>=24.4.24` `glyphslib>=6.16.1` and `fontlab-fontlabapp>=1.2.10`. Supply the genuine reviewed App release alongside Glyport. This does not imply registry availability or native acceptance. See DEPENDENCIES.md. GlyphData supplies named-glyph categories; imports and data loading stay lazy. A sys.path launcher does not install dependencies. Glyport never installs packages automatically. Optional extras, retained for existing installers:
 
-| Extra | Purpose |
-| --- | --- |
-| `cocoa` | PyObjC Cocoa frameworks on macOS; install in the chosen host environment for the native route. |
-| `geometry` | Public fontTools for exact bounds; FontLab's bundled private fontTools can also supply supported operations. |
-| `boolean` | skia-pathops for detached-layer overlap removal. |
-| `glyphdata` | Legacy installer name; retains the same glyphsLib minimum as the base package. |
-| `native` | Host-side `verify --native` driver; requires the workspace's fontlab-remopy wheel, which is not on PyPI. |
-| `test` | pytest and fontTools for source tests. |
+| Extra       | Purpose                                                                                                      |
+| ----------- | ------------------------------------------------------------------------------------------------------------ |
+| `cocoa`     | PyObjC Cocoa frameworks on macOS; install in the chosen host environment for the native route.               |
+| `geometry`  | Public fontTools for exact bounds; FontLab's bundled private fontTools can also supply supported operations. |
+| `boolean`   | skia-pathops for detached-layer overlap removal.                                                             |
+| `glyphdata` | Legacy installer name; retains the same glyphsLib minimum as the base package.                               |
+| `native`    | Host-side `verify --native` driver; requires the workspace's fontlab-remopy wheel, which is not on PyPI.     |
+| `test`      | pytest and fontTools for source tests.                                                                       |
 
 See [DEPENDENCIES.md](https://github.com/fontlabcom/fontlab-glyport/blob/1f978bebc144754a369da0c684000479823c9276/DEPENDENCIES.md) for environment boundaries. Remopy runs externally.
 
@@ -84,9 +83,11 @@ uses `GLYPHS_SDK_PATH` (SDK root or wrapper file) and skips when it is unset.
 `activate(cocoa_backend="auto")` prefers native PyObjC on macOS and Qt on Windows and other platforms. `"native"` requires macOS and available PyObjC; `"qt"` forces translation. Handles and execution contexts expose `cocoa_backend` and `cocoa_fallback_reason`, including an auto-fallback reason. Scoped `run_script` and `install_plugin` accept the same request through `ExecutionOptions(cocoa_backend="qt")` via `options=`. Concurrent retained handles must use the same request, even when auto selected Qt. Forced Qt masks preloaded PyObjC modules only for the owned scope and restores them on close. Glyphs models remain FontLab-backed. Vanilla, menu/plugin hooks and drawing bridges remain Qt-backed. Native NSView/NSColor objects are not automatically converted into PythonQt widgets/colors; choose Qt for scripts needing those bridges. Glyport starts no application-wide event loop. Close script-owned native Cocoa windows yourself.
 
 ## Vanilla session
+
 `fontlab_glyport.ui.session.VanillaSession` owns the Qt Vanilla and dialogs namespaces and their windows (context manager; `close()` is idempotent). Importing it loads no PythonQt, Cocoa or Vanilla chain (5 s `run_python` deadline); the constructor does. Native steps: `native-drivers/vanilla_steps.py`.
 
 ## Inspect and run
+
 ```python
 from fly.gp import run_script
 with run_script("OriginalScript.py", profile="glyphs3") as handle:
@@ -113,43 +114,43 @@ Support is specific to tests, native builds and retained receipts. Native checks
 
 Glyport needs `fontlab-fontlabapp>=1.2.10` (one floor; see DEPENDENCIES.md). App owns the generic Qt and FontLab mechanics below; Glyport keeps every Cocoa, Vanilla and Glyphs policy. Native qualification of each row remains separate.
 
-| App module | Purpose | What stays in Glyport |
-| --- | --- | --- |
-| `contours.affine` | Six-number affine helpers | Glyphs drawing context |
-| `qt.painting.editor` | Glyph-editor painter registry, `PaintContext` | Glyphs phases and the `before_native_layer` refusal |
-| `qt.menus` | Owned menu actions, tool windows, deferred teardown | Glyphs menu names, NSMenuItem sync, Apply/Cancel dialog |
-| `qt.colors` | Shared Qt colour conversion | Cocoa and Vanilla colour adapters |
-| `qt.safe` | GC-safe widget lists; `main_window`, `MainWindowNotFound` | `HostUnavailable` mapping, NSApp proxies |
-| `core.edit_guards` | History ownership, matching Font window and queue disclosure | Prospective Glyphs owners, retained batches and retry/recovery policy |
-| `qt.dialogs` | Owned dialog execution, message boxes, file filters | Answer injection, Glyphs dialog values and errors |
-| `core.native_tabs` | Native tab sender and activation | Empty-tab text, source font, capability errors |
-| `core.signals.callbacks` | Nested callback suppression | Cocoa/Vanilla callback policy |
-| `core.signals.connections` | Exact signal/slot tracking and reverse teardown | Callbacks and owner cleanup |
-| `qt.events.key` | Handled-key routing | Foreign keys, values and callbacks |
-| `qt.events.resize` | Resize forwarding | Window and view frames |
-| `qt.layouts.content` | Contents-rectangle fitting | Box title, style and child relayout |
-| `qt.layouts.linear` | Required/weak linear layout equations | Vanilla auto-layout parsing and errors |
-| `qt.layouts.stack` | Stack distribution arithmetic | NSStackView orientation, insets, hidden views |
-| `qt.images.resources` | Image lookup, retina selection, rendering | NSImage/NSCursor APIs |
-| `qt.images.view` | Image fitting and QLabel presentation | NSImage enums, Vanilla image policy |
-| `qt.numeric` | Integer ranges and proportional setters | Clamping, ticks, exact values, busy/repaint |
-| `qt.properties` | Known Qt property reads | Known property names |
-| `qt.choices` | Editable-choice setup, commit once | Callbacks, conversion, lifetime |
-| `qt.tables.items` | Qt text/checkbox table rows | Columns, binding, callbacks, quiet scopes |
-| `qt.tables.selection` | Model-row and table-range selection | Cocoa/Vanilla bounds, bindings, dispatch |
-| `qt.ui_graph` | UI node graph and serialization | Frame parsing and adapters |
+| App module                 | Purpose                                                      | What stays in Glyport                                                 |
+| -------------------------- | ------------------------------------------------------------ | --------------------------------------------------------------------- |
+| `contours.affine`          | Six-number affine helpers                                    | Glyphs drawing context                                                |
+| `qt.painting.editor`       | Glyph-editor painter registry, `PaintContext`                | Glyphs phases and the `before_native_layer` refusal                   |
+| `qt.menus`                 | Owned menu actions, tool windows, deferred teardown          | Glyphs menu names, NSMenuItem sync, Apply/Cancel dialog               |
+| `qt.colors`                | Shared Qt colour conversion                                  | Cocoa and Vanilla colour adapters                                     |
+| `qt.safe`                  | GC-safe widget lists; `main_window`, `MainWindowNotFound`    | `HostUnavailable` mapping, NSApp proxies                              |
+| `core.edit_guards`         | History ownership, matching Font window and queue disclosure | Prospective Glyphs owners, retained batches and retry/recovery policy |
+| `qt.dialogs`               | Owned dialog execution, message boxes, file filters          | Answer injection, Glyphs dialog values and errors                     |
+| `core.native_tabs`         | Native tab sender and activation                             | Empty-tab text, source font, capability errors                        |
+| `core.signals.callbacks`   | Nested callback suppression                                  | Cocoa/Vanilla callback policy                                         |
+| `core.signals.connections` | Exact signal/slot tracking and reverse teardown              | Callbacks and owner cleanup                                           |
+| `qt.events.key`            | Handled-key routing                                          | Foreign keys, values and callbacks                                    |
+| `qt.events.resize`         | Resize forwarding                                            | Window and view frames                                                |
+| `qt.layouts.content`       | Contents-rectangle fitting                                   | Box title, style and child relayout                                   |
+| `qt.layouts.linear`        | Required/weak linear layout equations                        | Vanilla auto-layout parsing and errors                                |
+| `qt.layouts.stack`         | Stack distribution arithmetic                                | NSStackView orientation, insets, hidden views                         |
+| `qt.images.resources`      | Image lookup, retina selection, rendering                    | NSImage/NSCursor APIs                                                 |
+| `qt.images.view`           | Image fitting and QLabel presentation                        | NSImage enums, Vanilla image policy                                   |
+| `qt.numeric`               | Integer ranges and proportional setters                      | Clamping, ticks, exact values, busy/repaint                           |
+| `qt.properties`            | Known Qt property reads                                      | Known property names                                                  |
+| `qt.choices`               | Editable-choice setup, commit once                           | Callbacks, conversion, lifetime                                       |
+| `qt.tables.items`          | Qt text/checkbox table rows                                  | Columns, binding, callbacks, quiet scopes                             |
+| `qt.tables.selection`      | Model-row and table-range selection                          | Cocoa/Vanilla bounds, bindings, dispatch                              |
+| `qt.ui_graph`              | UI node graph and serialization                              | Frame parsing and adapters                                            |
 
 ## Module map
 
-| Path in `src/fontlab_glyport/` | Responsibility |
-| --- | --- |
-| `bootstrap.py`, `entrypoints.py`, `execution.py` | Activation, script/plugin handles, owned execution |
-| `inspection.py`, `assessment.py`, `bundles.py`, `cli.py` | Source/bundle facts and command-line reports |
-| `adaptation*.py`, `_py2.py` | Source adaptation, cache identity and source maps |
-| `glyphsapp/`, `model/` | Glyphs globals, font proxies, FontLab backend and offline fake backend |
-| `ui/`, `cocoa_backend.py`, `foundation*.py` | Cocoa/Vanilla adapters, NIB/XIB loading, session lifetime |
-| `plugins/`, `drawing/`, `notifications.py` | Plugin registration, menu hooks, painter adapters, callbacks |
-| `receipt*.py`, `_receipt*.py` | Execution evidence, validation and native verification |
+| Path in `src/fontlab_glyport/`                           | Responsibility                                                         |
+| -------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `bootstrap.py`, `entrypoints.py`, `execution.py`         | Activation, script/plugin handles, owned execution                     |
+| `inspection.py`, `assessment.py`, `bundles.py`, `cli.py` | Source/bundle facts and command-line reports                           |
+| `adaptation*.py`, `_py2.py`                              | Source adaptation, cache identity and source maps                      |
+| `glyphsapp/`, `model/`                                   | Glyphs globals, font proxies, FontLab backend and offline fake backend |
+| `ui/`, `cocoa_backend.py`, `foundation*.py`              | Cocoa/Vanilla adapters, NIB/XIB loading, session lifetime              |
+| `plugins/`, `drawing/`, `notifications.py`               | Plugin registration, menu hooks, painter adapters, callbacks           |
+| `receipt*.py`, `_receipt*.py`                            | Execution evidence, validation and native verification                 |
 
 General UI belongs in `fontlabapp`; fontParts/UFO code belongs in Fontport. Glyport keeps Glyphs compatibility, including Cocoa/Vanilla emulation. New FontLab scripts use App through Fly (`from fly import ap`).
 
@@ -165,6 +166,7 @@ export TMPDIR="$FONTLAB_SCRATCH/tmp" UV_CACHE_DIR="$FONTLAB_SCRATCH/glyport-cach
 mkdir -p "$TMPDIR" "$UV_CACHE_DIR" || exit 1
 PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONPATH="src:../fontlab-fly/src" uv run --no-config --python cpython-3.11-macos-aarch64-none --no-project --with pytest --with fonttools --with fissix --with glyphslib --with-editable ../fontlab-fontlabapp --with-editable . python -B -m pytest -q -p no:cacheprovider
 ```
+
 Docs checks:
 
 ```bash

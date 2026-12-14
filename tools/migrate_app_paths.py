@@ -12,8 +12,8 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-AREAS = ('src', 'tests', 'docs', 'native-drivers')
-LEGACY_FIXTURES = {'tests/test_migrate_app_paths.py', 'WORK.md'}
+AREAS = ("src", "tests", "docs", "native-drivers")
+LEGACY_FIXTURES = {"tests/test_migrate_app_paths.py", "WORK.md"}
 EXPLICIT = {
     "fontlab_fontport.ui": "fontlabapp.fontui",
     "fontlab_fontport.feature_blocks": "fontlabapp.fontui.feature_blocks",
@@ -51,9 +51,14 @@ def load_mapping() -> dict[str, str]:
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     mapping = dict(module.ALIASES)
-    mapping.update({old.replace("fontlabapp", "fly.ap", 1):
-                    new.replace("fontlabapp", "fly.ap", 1)
-                    for old, new in module.ALIASES.items()})
+    mapping.update(
+        {
+            old.replace("fontlabapp", "fly.ap", 1): new.replace(
+                "fontlabapp", "fly.ap", 1
+            )
+            for old, new in module.ALIASES.items()
+        }
+    )
     return mapping | EXPLICIT
 
 
@@ -64,9 +69,13 @@ def rewrite(text: str, mapping: dict[str, str]) -> str:
         parts = value.split(".")
         protected.update(".".join(parts[:i]) for i in range(1, len(parts)))
     replacements = {name: name for name in protected if name not in mapping} | mapping
-    pattern = re.compile(r"(?<![\w.])(?:" + "|".join(
-        re.escape(name) for name in sorted(replacements, key=lambda s: (-len(s), s))
-    ) + r")(?!\w)")
+    pattern = re.compile(
+        r"(?<![\w.])(?:"
+        + "|".join(
+            re.escape(name) for name in sorted(replacements, key=lambda s: (-len(s), s))
+        )
+        + r")(?!\w)"
+    )
 
     def from_import(match: re.Match) -> str:
         indent, parent, names = match.groups()
@@ -75,22 +84,36 @@ def rewrite(text: str, mapping: dict[str, str]) -> str:
             name, *alias = item.strip().split(" as ")
             old = parent + "." + name
             if old in mapping:
-                imports.append(f"{indent}import {mapping[old]} as {alias[0] if alias else name}")
+                imports.append(
+                    f"{indent}import {mapping[old]} as {alias[0] if alias else name}"
+                )
             else:
                 imports.append(f"{indent}from {parent} import {item.strip()}")
         return "\n".join(imports)
 
     # Preserve local bindings for imports that formerly relied on root __getattr__.
     parents = "fontlabapp|fly\\.ap|fontlab_fontport|fly\\.fp|fontlab_remopy"
-    text = re.sub(r"^( *)(?:from) (" + parents + r") import (\w+(?: as \w+)?(?:, *\w+(?: as \w+)?)*)$",
-                  from_import, text, flags=re.MULTILINE)
+    text = re.sub(
+        r"^( *)(?:from) ("
+        + parents
+        + r") import (\w+(?: as \w+)?(?:, *\w+(?: as \w+)?)*)$",
+        from_import,
+        text,
+        flags=re.MULTILINE,
+    )
     text = pattern.sub(lambda match: replacements[match.group()], text)
     # api_module records contain App-relative paths rather than full import names.
     return re.sub(
-        r'''(["']api_module["'](?:\s*:\s*|\]\s*==\s*))(["'])(\w+)\2''',
-        lambda match: match[1] + match[2] + mapping.get(
-            "fontlabapp." + match[3], "fontlabapp." + match[3]
-        ).removeprefix("fontlabapp.") + match[2], text,
+        r"""(["']api_module["'](?:\s*:\s*|\]\s*==\s*))(["'])(\w+)\2""",
+        lambda match: (
+            match[1]
+            + match[2]
+            + mapping.get(
+                "fontlabapp." + match[3], "fontlabapp." + match[3]
+            ).removeprefix("fontlabapp.")
+            + match[2]
+        ),
+        text,
     )
 
 
@@ -102,10 +125,26 @@ def migrate(root: Path, mapping: dict[str, str], check: bool = False) -> list[st
     changed = []
     for path in sorted(paths):
         relative = path.relative_to(root)
-        if (not path.is_file() or path.is_symlink()
-                or any(part.startswith(".") or part == "_reference" for part in relative.parts)
-                or relative.as_posix() in LEGACY_FIXTURES
-                or path.suffix not in {".py", ".md", ".rst", ".txt", ".json", ".toml", ".yaml", ".yml", ".html"}):
+        if (
+            not path.is_file()
+            or path.is_symlink()
+            or any(
+                part.startswith(".") or part == "_reference" for part in relative.parts
+            )
+            or relative.as_posix() in LEGACY_FIXTURES
+            or path.suffix
+            not in {
+                ".py",
+                ".md",
+                ".rst",
+                ".txt",
+                ".json",
+                ".toml",
+                ".yaml",
+                ".yml",
+                ".html",
+            }
+        ):
             continue
         original = path.read_text(encoding="utf-8")
         updated = rewrite(original, mapping)

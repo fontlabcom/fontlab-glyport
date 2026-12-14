@@ -139,9 +139,7 @@ def test_main_window_when_app_refuses_off_gui_thread_then_refusal_propagates():
     host._main = None
     host.fl = SimpleNamespace(MainWindow=lambda: None)
     host.qt = SimpleNamespace(
-        QtGui=SimpleNamespace(
-            QApplication=SimpleNamespace(topLevelWidgets=list)
-        )
+        QtGui=SimpleNamespace(QApplication=SimpleNamespace(topLevelWidgets=list))
     )
     caught: list[BaseException] = []
 

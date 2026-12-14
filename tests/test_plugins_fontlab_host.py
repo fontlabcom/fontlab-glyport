@@ -486,6 +486,7 @@ def test_has_callbacks_when_app_property_overridden_then_public_property_used():
         @property
         def has_items(self):
             return True
+
     host = Host(object(), object(), error_sink=lambda e, s: None)
     assert host.has_callbacks, "callback state must use App's public property"
 
@@ -495,6 +496,7 @@ def test_remove_when_public_dispatching_true_then_cleanup_waits():
         @property
         def dispatching(self):
             return True
+
     host = Host(object(), object(), error_sink=lambda e, s: None)
     called = []
     host._cleanups[99] = lambda: called.append(99)

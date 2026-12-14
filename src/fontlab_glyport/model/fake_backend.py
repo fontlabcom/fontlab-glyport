@@ -147,11 +147,18 @@ class FakeBackend(OutlineOperations):
             for fid, info in self.fonts.items():
                 if not any(m.id == master_id for m in info.masters):
                     continue
-                if any(m.id != master_id and m.name == changes["name"] for m in info.masters):
+                if any(
+                    m.id != master_id and m.name == changes["name"]
+                    for m in info.masters
+                ):
                     raise ValueError("Duplicate master name")
-                self.fonts[fid] = replace(info, masters=tuple(
-                    replace(m, name=changes["name"]) if m.id == master_id else m
-                    for m in info.masters))
+                self.fonts[fid] = replace(
+                    info,
+                    masters=tuple(
+                        replace(m, name=changes["name"]) if m.id == master_id else m
+                        for m in info.masters
+                    ),
+                )
         else:
             self.metrics[master_id] = replace(self.master_metrics(master_id), **changes)
 
@@ -159,7 +166,9 @@ class FakeBackend(OutlineOperations):
         self._require(font_id)
         return self.font_paths.get(font_id) or None
 
-    def save_font(self, font_id: str, path: str | None = None, *, make_copy=False) -> None:
+    def save_font(
+        self, font_id: str, path: str | None = None, *, make_copy=False
+    ) -> None:
         """Write this fake font's first master as a real UFO for offline tests."""
         from pathlib import Path
         from types import SimpleNamespace
@@ -179,15 +188,20 @@ class FakeBackend(OutlineOperations):
         if not font.masters:
             raise ValueError("Cannot save a font without a master")
         with writer_cls(path, formatVersion=3) as writer:
-            writer.writeInfo(SimpleNamespace(familyName=font.familyName,
-                                             unitsPerEm=font.unitsPerEm))
+            writer.writeInfo(
+                SimpleNamespace(familyName=font.familyName, unitsPerEm=font.unitsPerEm)
+            )
             glyph_set = writer.getGlyphSet()
             for glyph in self.glyphs(font_id):
                 layer = self.layer(glyph.id, font.masters[0].id)
-                data = SimpleNamespace(width=layer.width,
-                                       unicodes=[int(u, 16) for u in glyph.unicodes])
-                glyph_set.writeGlyph(glyph.name, data, lambda pen, lid=layer.id:
-                                     self.draw_layer(lid, pen, points=True))
+                data = SimpleNamespace(
+                    width=layer.width, unicodes=[int(u, 16) for u in glyph.unicodes]
+                )
+                glyph_set.writeGlyph(
+                    glyph.name,
+                    data,
+                    lambda pen, lid=layer.id: self.draw_layer(lid, pen, points=True),
+                )
             glyph_set.writeContents()
             writer.writeLayerContents()
         if not make_copy:
@@ -202,7 +216,9 @@ class FakeBackend(OutlineOperations):
     def validate_component_expansion(self, layer_id, components) -> None:
         """Resolve the complete reference graph, refusing cycles before edits."""
         for component in components:
-            self._component_reference(*self._layer_key(layer_id), component.componentName)
+            self._component_reference(
+                *self._layer_key(layer_id), component.componentName
+            )
 
     def glyphs(self, font_id: str) -> tuple[GlyphInfo, ...]:
         self._require(font_id)
@@ -467,9 +483,15 @@ class FakeBackend(OutlineOperations):
         self._require(token)
         key = self._member_layers[token]
         layer = self.layers[key]
-        self.layers[key] = replace(layer, **{field: tuple(
-            replace(item, **changes) if item.id == token else item
-            for item in getattr(layer, field))})
+        self.layers[key] = replace(
+            layer,
+            **{
+                field: tuple(
+                    replace(item, **changes) if item.id == token else item
+                    for item in getattr(layer, field)
+                )
+            },
+        )
 
     def component_selected(self, component_id):
         self._require(component_id)
@@ -495,10 +517,19 @@ class FakeBackend(OutlineOperations):
         self._require(node_id)
         key = self._member_layers[node_id]
         layer = self.layers[key]
-        self.layers[key] = replace(layer, paths=tuple(
-            replace(path, nodes=tuple(
-                replace(node, type=kind) if node.id == node_id else node
-                for node in path.nodes)) for path in layer.paths))
+        self.layers[key] = replace(
+            layer,
+            paths=tuple(
+                replace(
+                    path,
+                    nodes=tuple(
+                        replace(node, type=kind) if node.id == node_id else node
+                        for node in path.nodes
+                    ),
+                )
+                for path in layer.paths
+            ),
+        )
 
     def anchor_selected(self, anchor_id):
         self._require(anchor_id)
@@ -1220,7 +1251,9 @@ class FakeBackend(OutlineOperations):
     def kerning(self, font_id: str, master_id: str) -> tuple[KerningPair, ...]:
         self._require(master_id)
         pairs = self.kerning_data.get((font_id, master_id), {})
-        return tuple(KerningPair(left, right, value) for (left, right), value in pairs.items())
+        return tuple(
+            KerningPair(left, right, value) for (left, right), value in pairs.items()
+        )
 
     def set_kerning(self, font_id, master_id, left, right, value) -> None:
         self._require(master_id)
@@ -1374,10 +1407,14 @@ class FakeBackend(OutlineOperations):
     def close_font(self, font_id, *, ignore_changes=True):
         """Close the fake document and invalidate all descendant handles."""
         self._require(font_id)
-        if not ignore_changes and self._saved_revisions.get(font_id) != self._generation:
+        if (
+            not ignore_changes
+            and self._saved_revisions.get(font_id) != self._generation
+        ):
             raise UnsupportedCapability(
                 "Save the font first or pass ignoreChanges=True explicitly to discard edits",
-                capability="GSFont.close.unsavedChanges")
+                capability="GSFont.close.unsavedChanges",
+            )
         del self.fonts[font_id]
         if self.current == font_id:
             self.current = next(iter(self.fonts), None)

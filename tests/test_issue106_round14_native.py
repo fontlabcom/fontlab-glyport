@@ -26,7 +26,7 @@ def test_italic_angle_restores_active_master_and_notifies(monkeypatch):
     backend = FontLabBackend(packages=[package])
     module = NS(flWorkspace=None)
     install_font_window(monkeypatch, module, package)
-    monkeypatch.setattr(backend, '_native', lambda: module)
+    monkeypatch.setattr(backend, "_native", lambda: module)
     fid = backend._font_id(package)
     mid = backend._register((fid, "master", "Italic"), package, fid)
     backend._master_names[mid] = "Italic"

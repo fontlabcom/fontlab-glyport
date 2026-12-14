@@ -30,8 +30,8 @@ def owned(monkeypatch):
 
 def letters(**first):
     rows = [
-        {'name': "A", 'unicode': "0041", 'category': "Letter", 'script': "latin"},
-        {'name': "B", 'unicode': "0042", 'category': "Letter", 'script': "latin"},
+        {"name": "A", "unicode": "0041", "category": "Letter", "script": "latin"},
+        {"name": "B", "unicode": "0042", "category": "Letter", "script": "latin"},
     ]
     rows[0].update(first)
     return rows
@@ -170,7 +170,13 @@ def test_compound_when_name_alias_overrides_decoded_name_then_resolves_names_aga
     owned,
 ):
     rows = letters() + [
-        {'name': "C", 'altNames': "A", 'category': "Mark", 'script': "greek", 'production': "PC"}
+        {
+            "name": "C",
+            "altNames": "A",
+            "category": "Mark",
+            "script": "greek",
+            "production": "PC",
+        }
     ]
     app, _ = owned(rows)
     result = app.glyphInfoForName("uni00410042")
@@ -183,7 +189,7 @@ def test_compound_when_exact_whole_query_and_derived_name_exist_then_only_query_
     owned_info_manager,
     monkeypatch,
 ):
-    rows = letters() + [{'name': "A_B", 'category': "Mark", 'production': "Wrong"}]
+    rows = letters() + [{"name": "A_B", "category": "Mark", "production": "Wrong"}]
     app, _ = owned(rows)
     from fontlab_glyport.glyphsapp import GSGlyphsInfo
 
@@ -307,14 +313,24 @@ def test_compound_when_indic_names_filter_then_caller_resolves_surviving_record(
     owned, names, expected
 ):
     rows = [
-        {'name': names[0], 'unicode': "0041", 'category': "Letter", 'script': "devanagari"},
-        {'name': names[1], 'unicode': "0042", 'category': "Mark", 'script': "devanagari"},
         {
-            'name': expected,
-            'unicode': "0043",
-            'category': "Letter",
-            'script': "devanagari",
-            'production': "OwnedDonor",
+            "name": names[0],
+            "unicode": "0041",
+            "category": "Letter",
+            "script": "devanagari",
+        },
+        {
+            "name": names[1],
+            "unicode": "0042",
+            "category": "Mark",
+            "script": "devanagari",
+        },
+        {
+            "name": expected,
+            "unicode": "0043",
+            "category": "Letter",
+            "script": "devanagari",
+            "production": "OwnedDonor",
         },
     ]
     app, data = owned(rows)

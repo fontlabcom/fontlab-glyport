@@ -305,7 +305,9 @@ def test_native_candidate_members_are_bound():
 def test_pending_auto_layer_notification_refuses_before_creation(native):
     native.backend.begin_undo("Earlier edits")
     auto = native.names["Aacute"].layers[0]
-    register_history_owner(native.backend, native.package, native.names["Aacute"], [auto])
+    register_history_owner(
+        native.backend, native.package, native.names["Aacute"], [auto]
+    )
     native.backend._changed["layer", auto.id] = auto
     with pytest.raises(UnsupportedCapability, match="Aacute"):
         native.backend.append_glyph(native.fid, "acutecomb")

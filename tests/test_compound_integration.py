@@ -39,30 +39,36 @@ def owned(monkeypatch):
 def arabic_rows():
     return [
         {
-            'name': "beh-ar",
-            'unicode': "0628",
-            'category': "Letter",
-            'script': "arabic",
-            'production': "uni0628",
+            "name": "beh-ar",
+            "unicode": "0628",
+            "category": "Letter",
+            "script": "arabic",
+            "production": "uni0628",
         },
         {
-            'name': "alef-ar",
-            'unicode': "0627",
-            'category': "Letter",
-            'script': "arabic",
-            'production': "uni0627",
+            "name": "alef-ar",
+            "unicode": "0627",
+            "category": "Letter",
+            "script": "arabic",
+            "production": "uni0627",
         },
         {
-            'name': "beh-ar.init", 'unicodeLegacy': "FE91", 'category': "Letter", 'script': "arabic"
+            "name": "beh-ar.init",
+            "unicodeLegacy": "FE91",
+            "category": "Letter",
+            "script": "arabic",
         },
         {
-            'name': "beh-ar.medi", 'unicodeLegacy': "FE92", 'category': "Letter", 'script': "arabic"
+            "name": "beh-ar.medi",
+            "unicodeLegacy": "FE92",
+            "category": "Letter",
+            "script": "arabic",
         },
         {
-            'name': "alef-ar.fina",
-            'unicodeLegacy': "FE8E",
-            'category': "Letter",
-            'script': "arabic",
+            "name": "alef-ar.fina",
+            "unicodeLegacy": "FE8E",
+            "category": "Letter",
+            "script": "arabic",
         },
     ]
 
@@ -101,8 +107,8 @@ def test_compound_case_when_exact_global_string_then_uses_composer_rule(
 ):
     app, _ = owned(
         [
-            {'name': "A", 'unicode': "0041", 'category': "Number", 'script': "latin"},
-            {'name': "B", 'unicode': "0042", 'category': "Letter", 'script': "latin"},
+            {"name": "A", "unicode": "0041", "category": "Number", "script": "latin"},
+            {"name": "B", "unicode": "0042", "category": "Letter", "script": "latin"},
         ]
     )
     assert app.glyphInfoForName("uni00410042." + suffix).case == expected
@@ -111,9 +117,9 @@ def test_compound_case_when_exact_global_string_then_uses_composer_rule(
 def test_distinct_aliases_when_converging_then_component_identity_is_canonical(owned):
     app, _ = owned(
         [
-            {'name': "A", 'unicode': "0041", 'category': "Letter"},
-            {'name': "B", 'unicode': "0042", 'category': "Letter"},
-            {'name': "C", 'altNames': "A,B", 'category': "Letter", 'script': "latin"},
+            {"name": "A", "unicode": "0041", "category": "Letter"},
+            {"name": "B", "unicode": "0042", "category": "Letter"},
+            {"name": "C", "altNames": "A,B", "category": "Letter", "script": "latin"},
         ]
     )
     result = app.glyphInfoForName("uni00410042")
@@ -125,10 +131,25 @@ def test_filtered_bases_when_recursive_wrapper_then_preserves_all_original_suffi
     owned,
 ):
     rows = [
-        {'name': "ka-deva", 'unicode': "0041", 'category': "Letter", 'script': "devanagari"},
-        {'name': "halant-deva", 'unicode': "0042", 'category': "Mark", 'script': "devanagari"},
-        {'name': "ga-deva", 'unicode': "0043", 'category': "Letter", 'script': "devanagari"},
-        {'name': "k-deva", 'category': "Letter", 'script': "devanagari"},
+        {
+            "name": "ka-deva",
+            "unicode": "0041",
+            "category": "Letter",
+            "script": "devanagari",
+        },
+        {
+            "name": "halant-deva",
+            "unicode": "0042",
+            "category": "Mark",
+            "script": "devanagari",
+        },
+        {
+            "name": "ga-deva",
+            "unicode": "0043",
+            "category": "Letter",
+            "script": "devanagari",
+        },
+        {"name": "k-deva", "category": "Letter", "script": "devanagari"},
     ]
     owned(rows)
     result = compose_names(["ka-deva.alt", "halant-deva.tail", "ga-deva.x"], ["ss01"])
@@ -143,13 +164,13 @@ def test_ligature_anchors_when_at_delimiter_then_expands_anchor_major_without_mu
     owned(
         [
             {
-                'name': "A",
-                'unicode': "0041",
-                'category': "Letter",
-                'script': "latin",
-                'anchors': "top, bottom@accent, odd@x@y",
+                "name": "A",
+                "unicode": "0041",
+                "category": "Letter",
+                "script": "latin",
+                "anchors": "top, bottom@accent, odd@x@y",
             },
-            {'name': "B", 'unicode': "0042", 'category': "Letter", 'script': "latin"},
+            {"name": "B", "unicode": "0042", "category": "Letter", "script": "latin"},
         ]
     )
     before = gm._direct("A")
@@ -175,19 +196,19 @@ def test_nukta_when_after_ligature_expansion_then_copies_nullable_donor_fields(
     owned(
         [
             {
-                'name': "A",
-                'unicode': "0041",
-                'category': category,
-                'script': "latin",
-                'anchors': "_nukta",
-                'marks': "OLD",
+                "name": "A",
+                "unicode": "0041",
+                "category": category,
+                "script": "latin",
+                "anchors": "_nukta",
+                "marks": "OLD",
             },
             {
-                'name': "B",
-                'unicode': "0042",
-                'category': "Letter",
-                'script': "latin",
-                'marks': "OWNER",
+                "name": "B",
+                "unicode": "0042",
+                "category": "Letter",
+                "script": "latin",
+                "marks": "OWNER",
             },
         ]
     )
@@ -210,18 +231,18 @@ def test_sorting_when_global_suffix_then_captures_raw_sort_and_ignores_silent_to
     owned(
         [
             {
-                'name': "A",
-                'unicode': "0041",
-                'category': "Letter",
-                'script': "latin",
-                'sortName': "SA",
+                "name": "A",
+                "unicode": "0041",
+                "category": "Letter",
+                "script": "latin",
+                "sortName": "SA",
             },
             {
-                'name': "B",
-                'unicode': "0042",
-                'category': "Letter",
-                'script': "latin",
-                'sortName': "SB",
+                "name": "B",
+                "unicode": "0042",
+                "category": "Letter",
+                "script": "latin",
+                "sortName": "SB",
             },
         ]
     )
@@ -262,13 +283,18 @@ def test_alias_when_canonical_suffix_exists_then_reenters_before_shared_fill_and
     app, _ = owned(
         [
             {
-                'name': "A",
-                'altNames': "Alias",
-                'unicode': "0041",
-                'category': "Letter",
-                'script': "latin",
+                "name": "A",
+                "altNames": "Alias",
+                "unicode": "0041",
+                "category": "Letter",
+                "script": "latin",
             },
-            {'name': "A.alt", 'category': "Mark", 'script': "greek", 'production': "PALT"},
+            {
+                "name": "A.alt",
+                "category": "Mark",
+                "script": "greek",
+                "production": "PALT",
+            },
         ]
     )
     before = app.glyphInfoForUnicode("0041")
@@ -287,8 +313,13 @@ def test_alias_when_canonical_suffix_exists_then_reenters_before_shared_fill_and
 def test_final_script_when_seed_tag_maps_then_overrides_only_after_body_stages(owned):
     owned(
         [
-            {'name': "owner-deva", 'unicode': "0041", 'category': "Letter", 'script': "latin"},
-            {'name': "B", 'unicode': "0042", 'category': "Letter", 'script': "greek"},
+            {
+                "name": "owner-deva",
+                "unicode": "0041",
+                "category": "Letter",
+                "script": "latin",
+            },
+            {"name": "B", "unicode": "0042", "category": "Letter", "script": "greek"},
         ]
     )
     result = compose_names(["owner-deva", "B"])
@@ -300,7 +331,7 @@ def test_final_script_when_seed_tag_maps_then_overrides_only_after_body_stages(o
 def test_generic_suffix_when_script_nil_then_adopts_unknown_literal_tag_only(
     owned, script, expected
 ):
-    owned([{'name': "owner-ownedtag", 'category': "Letter", 'script': script}])
+    owned([{"name": "owner-ownedtag", "category": "Letter", "script": script}])
     assert gm.name_info("owner-ownedtag.alt").script == expected
 
 
@@ -309,8 +340,13 @@ def test_final_arabic_language_mapping_when_initial_latin_then_does_not_retroact
 ):
     owned(
         [
-            {'name': "owner-ar", 'unicode': "0041", 'category': "Letter", 'script': "latin"},
-            {'name': "B", 'unicode': "0042", 'category': "Letter", 'script': "latin"},
+            {
+                "name": "owner-ar",
+                "unicode": "0041",
+                "category": "Letter",
+                "script": "latin",
+            },
+            {"name": "B", "unicode": "0042", "category": "Letter", "script": "latin"},
         ]
     )
     result = compose_names(["owner-ar", "B"])
@@ -321,8 +357,13 @@ def test_final_arabic_language_mapping_when_initial_latin_then_does_not_retroact
 def test_later_arabic_script_when_adopted_then_positions_before_base_text(owned):
     owned(
         [
-            {'name': "A", 'unicode': "0041", 'category': "Letter"},
-            {'name': "beh-ar", 'unicode': "0628", 'category': "Letter", 'script': "arabic"},
+            {"name": "A", "unicode": "0041", "category": "Letter"},
+            {
+                "name": "beh-ar",
+                "unicode": "0628",
+                "category": "Letter",
+                "script": "arabic",
+            },
         ]
     )
     result = compose_names(["A", "beh-ar"])

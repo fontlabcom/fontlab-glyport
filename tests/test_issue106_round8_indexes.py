@@ -148,6 +148,8 @@ def test_tab_text_uses_metadata_index_without_materializing_unrelated_glyphs(siz
         "parsing text needs metadata only"
     )
     assert backend.edit_texts[-1] == ("font", (("item0",),))
-    backend.edit_views["font"] = replace(backend.edit_views["font"], lines=(("item0",),))
+    backend.edit_views["font"] = replace(
+        backend.edit_views["font"], lines=(("item0",),)
+    )
     assert tab.text == "/item0"
     assert sum(cls is GSGlyph for cls, token in font._cache) == 1

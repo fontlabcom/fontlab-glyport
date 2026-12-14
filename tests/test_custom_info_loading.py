@@ -229,7 +229,9 @@ def test_nonregular_file_type_refuses_before_any_read(tmp_path, monkeypatch):
 
     for kind in [S_IFIFO, S_IFCHR]:
         monkeypatch.setattr(
-            Path, "stat", lambda path, kind=kind: SimpleNamespace(st_mode=kind, st_size=0)
+            Path,
+            "stat",
+            lambda path, kind=kind: SimpleNamespace(st_mode=kind, st_size=0),
         )
 
         def never_read(*args, **kwargs):

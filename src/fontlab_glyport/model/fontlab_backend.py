@@ -874,13 +874,17 @@ class FontLabBackend(OutlineOperations):
         path = self._object(font_id).fileName
         return str(path) if path else None
 
-    def save_font(self, font_id: str, path: str | None = None, *, make_copy=False) -> None:
+    def save_font(
+        self, font_id: str, path: str | None = None, *, make_copy=False
+    ) -> None:
         """Save a registered document by native font ID, verifying the output file."""
         from pathlib import Path
 
         package = self._font_write(font_id, "GSFont.save")
         if self._undo_name is not None or self._changed:
-            raise UnsupportedCapability("End pending changes before saving", capability="GSFont.save")
+            raise UnsupportedCapability(
+                "End pending changes before saving", capability="GSFont.save"
+            )
         if make_copy and path is None:
             raise ValueError("A path is required for makeCopy=True")
         target = path if path is not None else self.font_path(font_id)
@@ -897,10 +901,13 @@ class FontLabBackend(OutlineOperations):
         save = self._resolve_tool("call", "GSFont.save")
         original = package.fileName
         try:
-            save("save_font", font_id=package.fgId, path=str(destination), overwrite=True)
+            save(
+                "save_font", font_id=package.fgId, path=str(destination), overwrite=True
+            )
             if not destination.is_file():
                 raise NativeOperationError(
-                    f"FontLab did not create {destination}", capability="GSFont.save")
+                    f"FontLab did not create {destination}", capability="GSFont.save"
+                )
         finally:
             if make_copy:
                 package.fileName = original
@@ -909,17 +916,24 @@ class FontLabBackend(OutlineOperations):
         """Close a document, requiring deliberate permission to discard edits."""
         package = self._font_write(font_id, "GSFont.close")
         if self._undo_name is not None or self._changed:
-            raise UnsupportedCapability("End pending changes before closing", capability="GSFont.close")
+            raise UnsupportedCapability(
+                "End pending changes before closing", capability="GSFont.close"
+            )
         # echopy: fontlab.flPackage.getProperty(key). The repository's
         # native dirty-state contract is __has_history_changes, not window flags.
-        if not ignore_changes and package.getProperty("__has_history_changes") not in (False, 0):
+        if not ignore_changes and package.getProperty("__has_history_changes") not in (
+            False,
+            0,
+        ):
             raise UnsupportedCapability(
                 "Save the font first or pass ignoreChanges=True explicitly to discard edits",
                 capability="GSFont.close.unsavedChanges",
             )
         # echopy: fontlab.flPackage.close(save=False).
         if package.close(False) is False:
-            raise NativeOperationError("FontLab refused to close the font", capability="GSFont.close")
+            raise NativeOperationError(
+                "FontLab refused to close the font", capability="GSFont.close"
+            )
         self._invalidate(font_id)
 
     def outline_layer(self, layer_id: str) -> LayerInfo:
@@ -935,8 +949,9 @@ class FontLabBackend(OutlineOperations):
 
         for component in components:
             shape = self._object(component.id)
-            native_reference(self, layer_id, component.componentName,
-                             shape.shapeData.componentLayer)
+            native_reference(
+                self, layer_id, component.componentName, shape.shapeData.componentLayer
+            )
         # Decomposition reuses component_edits.decompose_native:
         # echopy fontlab.flShape.ejectTo, flLayer.removeShape/insertShape.
         # Boolean, direction and extrema algorithms run in Python: echopy has
@@ -967,20 +982,29 @@ class FontLabBackend(OutlineOperations):
             self._require_history_scope(("font", package))
             for info in self.glyphs(font_id):
                 glyph = self._object(info.id)
-                layers = [layer for layer in glyph.layers
-                          if layer.name == old or layer.name.startswith((old + ":", old + " ["))]
+                layers = [
+                    layer
+                    for layer in glyph.layers
+                    if layer.name == old
+                    or layer.name.startswith((old + ":", old + " ["))
+                ]
                 if not layers:
                     continue
                 entries.append(("glyph", glyph))
                 for layer in layers:
                     if layer.autoLayer:
-                        raise UnsupportedCapability("Rename refuses automatic master layers", capability="GSFontMaster.name.autoLayer")
+                        raise UnsupportedCapability(
+                            "Rename refuses automatic master layers",
+                            capability="GSFontMaster.name.autoLayer",
+                        )
                     key = master_id if layer.name == old else ("auxiliary", layer.id)
                     self._layer_token(font_id, layer, master_id, info.id, key)
                     entries.append(("layer", layer))
                     mask = layer.getMaskLayer(False)
                     if mask is not None and mask.isValid:
-                        self._layer_token(font_id, mask, master_id, info.id, key, background=True)
+                        self._layer_token(
+                            font_id, mask, master_id, info.id, key, background=True
+                        )
                         entries.append(("layer", mask))
             self._prepare(*entries)
             package.renameMaster(old, name)
@@ -999,13 +1023,19 @@ class FontLabBackend(OutlineOperations):
                     peer._history_aliases[new_key] = token
                     peer._master_names[token] = name
         else:
-            fields = {"ascender": "ascender_value", "capHeight": "capsHeight_value",
-                      "xHeight": "xHeight_value", "descender": "descender_value",
-                      "italicAngle": "italicAngle_value"}
+            fields = {
+                "ascender": "ascender_value",
+                "capHeight": "capsHeight_value",
+                "xHeight": "xHeight_value",
+                "descender": "descender_value",
+                "italicAngle": "italicAngle_value",
+            }
             self._prepare(("font", package))
+
             def mutate(target):
                 for field, value in changes.items():
                     setattr(target, fields[field], value)
+
             self._master_read(master_id, mutate)
         self._touch(*entries)
 
@@ -2626,7 +2656,9 @@ class FontLabBackend(OutlineOperations):
         self._touch(("font", package))
 
     def _require_history_scope(
-        self, *entries: tuple[str, object], tokens: Iterable[str] = (),
+        self,
+        *entries: tuple[str, object],
+        tokens: Iterable[str] = (),
         creates: bool = False,
     ) -> None:
         """Check prospective and retained Glyport owners with public App guards."""
@@ -2959,21 +2991,34 @@ class FontLabBackend(OutlineOperations):
                 "GSNode.type: remove incoming controls before making a line",
                 capability="GSNode.type",
             )
-        control = "Off" if kind == "qcurve" or kind == "offcurve" and contour.isTT else "Curve"
+        control = (
+            "Off"
+            if kind == "qcurve" or kind == "offcurve" and contour.isTT
+            else "Curve"
+        )
         if kind in ("curve", "qcurve"):
             incoming_ids = {n.id for n in incoming}
             others = [n for n in nodes if _control(n) and n.id not in incoming_ids]
             if any(n.isOff() != (kind == "qcurve") for n in others):
-                raise UnsupportedCapability("GSNode.type: mixed cubic/quadratic contour", capability="GSNode.type")
+                raise UnsupportedCapability(
+                    "GSNode.type: mixed cubic/quadratic contour",
+                    capability="GSNode.type",
+                )
         flags = self._native().flNode.NodeType
         shape, layer_id = self._node_shapes[node_id]
-        tokens = [self._keys[(self._object_keys[node_id][0], "node", n.id)] for n in incoming]
+        tokens = [
+            self._keys[(self._object_keys[node_id][0], "node", n.id)] for n in incoming
+        ]
         self._own_shape(layer_id, shape)
         for token in tokens if kind in ("curve", "qcurve") else ():
             target = self._object(token)
-            target.nodeState = (target.nodeState & ~flags["AnyNodeMask"]) | flags[control]
+            target.nodeState = (target.nodeState & ~flags["AnyNodeMask"]) | flags[
+                control
+            ]
         target = self._object(node_id)
-        target.nodeState = (target.nodeState & ~flags["AnyNodeMask"]) | flags[control if kind == "offcurve" else "On"]
+        target.nodeState = (target.nodeState & ~flags["AnyNodeMask"]) | flags[
+            control if kind == "offcurve" else "On"
+        ]
         self._touch_layer(layer_id)
 
     def set_node_smooth(self, node_id: str, smooth: bool) -> None:

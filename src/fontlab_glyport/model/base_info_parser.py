@@ -29,7 +29,16 @@ from .production_metadata import _utf16_length
 _LOG = logging.getLogger(__name__)
 _STRINGS = {
     key: key
-    for key in ["name", "category", "subCategory", "group", "script", "sortNameKeep", "sortName", "mirror"]
+    for key in [
+        "name",
+        "category",
+        "subCategory",
+        "group",
+        "script",
+        "sortNameKeep",
+        "sortName",
+        "mirror",
+    ]
 }
 _STRINGS["description"] = "desc"
 _ARRAYS = {

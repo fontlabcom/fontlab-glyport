@@ -268,7 +268,9 @@ def test_cross_font_shapes_and_anchors_are_detached_values_at_append(monkeypatch
 
 
 @pytest.mark.parametrize("value", [80, 10001])
-def test_explicit_slant_metric_and_unset_sentinel_match_recovered_core(monkeypatch, value):
+def test_explicit_slant_metric_and_unset_sentinel_match_recovered_core(
+    monkeypatch, value
+):
     layer = Model(FakeBackend()).font.glyphs[0].layers[0]
     monkeypatch.setattr(type(layer), "metricForType_", lambda self, kind: value)
     expected = 80 if value == 80 else layer.master.xHeight / 2

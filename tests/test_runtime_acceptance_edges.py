@@ -396,5 +396,7 @@ def test_modern_cache_when_key_dir_is_emptied_then_it_is_rebuilt(tmp_path, survi
     again = adapt_modern(source, profile="modern", cache_dir=tmp_path / "cache")
     assert not again.cache_hit
     assert again.path.read_bytes() == b"x = 1\n"
-    assert adapt_modern(source, profile="modern", cache_dir=tmp_path / "cache").cache_hit
+    assert adapt_modern(
+        source, profile="modern", cache_dir=tmp_path / "cache"
+    ).cache_hit
     assert first.original_sha256 == again.original_sha256

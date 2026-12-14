@@ -111,4 +111,6 @@ def test_transform_when_repeat_overflows_then_preflight_does_not_write_first_occ
     path = GSPath([node, node])
     with pytest.raises(ValueError, match="finite"):
         path.applyTransform((2, 0, 0, 2, 0, 0))
-    assert tuple(node.position) == (5e307, 3), "repeated transforms must be preflighted sequentially"
+    assert tuple(node.position) == (5e307, 3), (
+        "repeated transforms must be preflighted sequentially"
+    )

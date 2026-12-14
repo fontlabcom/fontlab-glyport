@@ -158,7 +158,9 @@ def _container_class(base: type) -> type:
     class Container(base):
         _owner = None
 
-        resizeEvent = resize_event_handler(base, lambda widget: widget._owner, "_qt_resized")
+        resizeEvent = resize_event_handler(
+            base, lambda widget: widget._owner, "_qt_resized"
+        )
 
         def paintEvent(self, event):
             owner = self._owner

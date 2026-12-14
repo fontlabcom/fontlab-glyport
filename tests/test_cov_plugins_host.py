@@ -23,7 +23,10 @@ _STUB_CALLS: dict[str, tuple[tuple[Any, ...], dict[str, Any]]] = {
     "register_menu": (("EDIT_MENU", object()), {}),
     "register_panel": ((object(), "Title", 10, 20), {}),
     "register_tool": ((object(),), {}),
-    "register_painter": ((BEFORE_NATIVE_LAYER, lambda ctx: None), {"layer_filter": "all"}),
+    "register_painter": (
+        (BEFORE_NATIVE_LAYER, lambda ctx: None),
+        {"layer_filter": "all"},
+    ),
     "register_file_format": ((object(),), {"guard": None}),
     "remove": ((object(),), {}),
     "selected_layers": ((), {}),
@@ -47,15 +50,21 @@ def test_menus_when_listed_then_contains_ten_unique_glyphs_menu_names() -> None:
 def test_reexports_when_imported_then_match_editor_painters_contract() -> None:
     """The painter phase constants are re-exported with their documented values."""
     # These pin the public contract: scripts rely on the constant values as public API.
-    assert BEFORE_NATIVE_LAYER == "before_native_layer", "public API: before-layer phase value is stable"
-    assert AFTER_NATIVE_LAYER == "after_native_layer", "public API: after-layer phase value is stable"
+    assert BEFORE_NATIVE_LAYER == "before_native_layer", (
+        "public API: before-layer phase value is stable"
+    )
+    assert AFTER_NATIVE_LAYER == "after_native_layer", (
+        "public API: after-layer phase value is stable"
+    )
     assert set(LAYER_FILTERS) == {
         "active",
         "inactive",
         "all",
     }, "public API: layer filter names are stable"
     assert inspect.isclass(PaintContext), "PaintContext must be re-exported as a class"
-    assert host_module.PaintContext is PaintContext, "host re-exports the same PaintContext class"
+    assert host_module.PaintContext is PaintContext, (
+        "host re-exports the same PaintContext class"
+    )
 
 
 def test_pluginhost_when_inspected_then_declares_every_stub_operation() -> None:
@@ -65,7 +74,9 @@ def test_pluginhost_when_inspected_then_declares_every_stub_operation() -> None:
         for name, member in vars(PluginHost).items()
         if callable(member) and not name.startswith("_")
     }
-    assert declared == set(_STUB_CALLS), f"contract drifted: {declared ^ set(_STUB_CALLS)}"
+    assert declared == set(_STUB_CALLS), (
+        f"contract drifted: {declared ^ set(_STUB_CALLS)}"
+    )
 
 
 @pytest.mark.parametrize("name", sorted(_STUB_CALLS))
@@ -99,6 +110,6 @@ def test_pluginhost_when_subclassed_then_concrete_host_satisfies_contract() -> N
 
     host = _Host()
     assert host.has_callbacks is True, "subclass property must override the stub"
-    assert (
-        host.reporter_background_phase == AFTER_NATIVE_LAYER
-    ), "subclass attribute overrides the Protocol default"
+    assert host.reporter_background_phase == AFTER_NATIVE_LAYER, (
+        "subclass attribute overrides the Protocol default"
+    )

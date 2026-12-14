@@ -11,8 +11,14 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_portable_manifest_when_loaded_then_preserves_frozen_behavior():
     portable = json.loads((ROOT / "realuse/manifest-portable.json").read_text())
     provenance = json.loads((ROOT / "realuse/provenance.json").read_text())
-    assert provenance["original_manifest_sha256"] == "2f67f8b0c6ddc0f1251c0aae448ec02b195f95eacdeae9ecedc256a93c3e405a"
-    assert provenance["targets_sha256"] == "591a32e48ac92a305959e082abc4a796ab6584e6ae85ec35543b057403d11f55"
+    assert (
+        provenance["original_manifest_sha256"]
+        == "2f67f8b0c6ddc0f1251c0aae448ec02b195f95eacdeae9ecedc256a93c3e405a"
+    )
+    assert (
+        provenance["targets_sha256"]
+        == "591a32e48ac92a305959e082abc4a796ab6584e6ae85ec35543b057403d11f55"
+    )
     assert len(portable["targets"]) == 67
     assert (
         hashlib.sha256(
@@ -29,7 +35,9 @@ def test_portable_manifest_when_loaded_then_preserves_frozen_behavior():
         ), "manifest.json changed beyond the recorded machine-path scrub"
         frozen = json.loads(original.read_text())
         assert frozen["corpus"] == "$GLYPORT_ORIGINAL_CORPUS"
-        assert frozen["selection_parameters"]["vocabulary"] == "$GLYPORT_GLYPHS_VOCABULARY"
+        assert (
+            frozen["selection_parameters"]["vocabulary"] == "$GLYPORT_GLYPHS_VOCABULARY"
+        )
         frozen["corpus"] = portable["corpus"]
         frozen["selection_parameters"]["vocabulary"] = portable["selection_parameters"][
             "vocabulary"
@@ -108,12 +116,21 @@ def test_native_entrypoints_when_workspace_missing_then_refuse_before_transport(
         raise AssertionError("Native client or run attempted without a workspace")
 
     monkeypatch.setattr(driver, "Run", forbidden_native)
-    monkeypatch.setitem(sys.modules, "fontlab_remopy", SimpleNamespace(FontLab=forbidden_native))
+    monkeypatch.setitem(
+        sys.modules, "fontlab_remopy", SimpleNamespace(FontLab=forbidden_native)
+    )
     manifest = tmp_path / "manifest.json"
-    manifest.write_text(json.dumps({"targets": [{"id": "owned", "path": "owned/test.py"}]}))
+    manifest.write_text(
+        json.dumps({"targets": [{"id": "owned", "path": "owned/test.py"}]})
+    )
     with pytest.raises(RuntimeError, match="requires the FontLab scripting workspace"):
         driver.main(["--manifest", str(manifest), "--out", str(tmp_path), "owned"])
-    with pytest.raises(RuntimeError, match="requires the FontLab scripting workspace"), common.Run.__new__(common.Run).fontlab():
+    with (
+        pytest.raises(RuntimeError, match="requires the FontLab scripting workspace"),
+        common.Run.__new__(common.Run).fontlab(),
+    ):
         pytest.fail("Native transport must not start without a workspace")
 
-    assert not attempts, "Neither native entrypoint may attempt transport without a workspace"
+    assert not attempts, (
+        "Neither native entrypoint may attempt transport without a workspace"
+    )

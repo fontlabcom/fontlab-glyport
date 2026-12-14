@@ -294,7 +294,10 @@ def test_same_name_other_package_and_off_thread_refuse(scene):
     with pytest.raises(ValueError, match="Glyph window"):
         s.backend.set_layer_width(s.lid, 700)
     s.font_window()
-    with ThreadPoolExecutor(max_workers=1) as pool, pytest.raises(ValueError, match="Glyph window"):
+    with (
+        ThreadPoolExecutor(max_workers=1) as pool,
+        pytest.raises(ValueError, match="Glyph window"),
+    ):
         pool.submit(s.backend.set_layer_width, s.lid, 700).result()
     assert not s.events and not s.calls and s.layer.advanceWidth == 500
 

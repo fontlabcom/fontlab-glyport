@@ -35,6 +35,4 @@ class EditorPainters(_AppEditorPainters):
                 "opaquely after any Python pre-paint; a host hook is needed, R054)",
                 capability=capability,
             )
-        return super().register(
-            phase, callback, layer_filter, document_id=document_id
-        )
+        return super().register(phase, callback, layer_filter, document_id=document_id)

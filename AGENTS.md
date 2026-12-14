@@ -44,7 +44,6 @@ Record deferred checks and known limits plainly. Do not call untested native, in
 
 Choose the next substantial useful feature or shared fix and carry its affected providers and consumers together. Timebox supporting investigation; once focused checks establish a usable increment, continue functionality work. Queue detailed testing for a later pass with its concrete remaining checks instead of letting test infrastructure displace product delivery.
 
-
 Bridge supported Glyphs.app scripts, plugins and Cocoa/Vanilla APIs to FontLab.
 
 ## Boundaries
@@ -113,7 +112,7 @@ Offline tests, imports, stubs and standalone Qt are not native proof. Run owned
 fixtures through the shared serialized native runner and Remopy;
 assert the installed artifact paths and actual FontLab build. Preserve complete
 fonts, UI/cache state, dirty state, Undo/Redo and saved/reopened artifacts.
-Use flPackage.getProperty("__has_history_changes") for dirty state; window flags
+Use flPackage.getProperty("\_\_has_history_changes") for dirty state; window flags
 alone are insufficient. Keep source/artifact, partial-native and full-workflow
 results separate. Never promote selected fixtures to corpus-wide acceptance.
 

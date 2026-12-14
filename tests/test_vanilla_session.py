@@ -36,7 +36,9 @@ assert not loaded, loaded
     )
 
 
-@pytest.mark.parametrize("name", ["fontlab_glyport.ui.dialogs", "other_dependency", None])
+@pytest.mark.parametrize(
+    "name", ["fontlab_glyport.ui.dialogs", "other_dependency", None]
+)
 def test_factory_import_errors_propagate_unchanged(monkeypatch, name):
     from fontlab_glyport.ui.session import VanillaSession
 

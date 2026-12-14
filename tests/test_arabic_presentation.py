@@ -161,7 +161,10 @@ def test_presentation_when_legacy_is_direct_or_nil_then_preserves_precedence(
     assert list(getattr(result, "unicodes", (result.unicode,))) == expected
     assert queries == (["canonical-ar.isol"] if fallback else [])
     assert vars(info) == {
-        'name': "canonical-ar", 'script': "arabic", 'unicode': "0627", 'unicodeLegacy': legacy
+        "name": "canonical-ar",
+        "script": "arabic",
+        "unicode": "0627",
+        "unicodeLegacy": legacy,
     }, "Source records must stay immutable"
 
 
@@ -326,7 +329,7 @@ def test_typed_parameter_when_inactive_import_is_unqualified_then_structural_rec
     backend = font._model._backend
     backend.libs[font._id] = {
         params._key: [
-            {'id': "inactive", 'name': KEY, 'value': [], 'active': False},
+            {"id": "inactive", "name": KEY, "value": [], "active": False},
         ],
         "owned": [7],
     }
@@ -352,8 +355,8 @@ def test_typed_parameter_when_later_active_duplicate_is_unqualified_then_validat
     backend = font._model._backend
     backend.libs[font._id] = {
         params._key: [
-            {'id': "first", 'name': KEY, 'value': True, 'active': True},
-            {'id': "later", 'name': KEY, 'value': [], 'active': True},
+            {"id": "first", "name": KEY, "value": True, "active": True},
+            {"id": "later", "name": KEY, "value": [], "active": True},
         ],
         CUSTOM_PARAMETER_PREFIX + KEY: True,
     }
