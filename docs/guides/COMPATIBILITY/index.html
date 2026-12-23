@@ -1869,13 +1869,35 @@ model. <code>font.features</code> and <code>font.featurePrefixes</code> remain r
 <p><code>font.axes</code> (name, axisTag, id = tag, hidden), <code>master.axes</code>/<code>internalAxesValues</code>
 and <code>font.instances</code> (name, axes, exports) are read-only snapshots; coordinates come
 from <code>axis.valueWeight(location)</code>. Unregistered owned packages expose no axes.</p>
-<p><code>font.kerning</code> is a live <code>{masterId: {left: {right: value}}}</code> mapping. Assign
-<code>font.kerning[master.id] = pairs</code> to replace a master's pairs, or <code>{}</code> to clear
-them; empty masters are omitted from reads. Pair keys are glyph ids or
-<code>@MMK_L_&lt;class&gt;</code>/<code>@MMK_R_&lt;class&gt;</code>. Nested mappings are read-only snapshots;
-assign the whole master mapping or use <code>setKerningForPair</code>/<code>removeKerningForPair</code>
-to edit. <code>kerningForPair</code> returns <code>None</code> for a missing explicit pair. Kerning is
-LTR only.</p>
+<p><code>font.kerning</code> is a live LTR mapping of masters to left and right keys.
+Empty masters are absent. Pair keys are glyph IDs or <code>@MMK_L_&lt;class&gt;</code> and
+<code>@MMK_R_&lt;class&gt;</code>. Nested reads are read-only. To replace a master's table,
+edit a copy and assign it back.</p>
+<div class="highlight"><pre><span></span><code><span class="n">table</span> <span class="o">=</span> <span class="n">font</span><span class="o">.</span><span class="n">kerning</span><span class="p">[</span><span class="n">master</span><span class="o">.</span><span class="n">id</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">table</span><span class="p">[</span><span class="n">font</span><span class="o">.</span><span class="n">glyphs</span><span class="p">[</span><span class="s2">"A"</span><span class="p">]</span><span class="o">.</span><span class="n">id</span><span class="p">][</span><span class="n">font</span><span class="o">.</span><span class="n">glyphs</span><span class="p">[</span><span class="s2">"V"</span><span class="p">]</span><span class="o">.</span><span class="n">id</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mi">60</span>
+<span class="n">font</span><span class="o">.</span><span class="n">kerning</span><span class="p">[</span><span class="n">master</span><span class="o">.</span><span class="n">id</span><span class="p">]</span> <span class="o">=</span> <span class="n">table</span>
+</code></pre></div>
+<p>Deleting a pair from the copy removes it on assignment. Each copy remembers
+the original master, pair identities and values. If a pair appeared, changed
+or disappeared since the read, Glyport names it and refuses the replacement
+before writing. Read a fresh copy for the next edit. A pair whose group is
+missing can pass through unchanged or be removed. Adding or changing such a
+pair raises <code>ValueError</code> with its keys.</p>
+<p><code>font.kerning[bold.id] = font.kerning[regular.id]</code> copies the kerning of one
+master to another master of the same font. It replaces all pairs of the target.
+A <code>.copy()</code> works the same way. The target master must have the kerning groups
+that the pairs use. FontLab cannot store a new pair with the value zero, so
+Glyport names stored zero pairs that the target lacks and refuses the copy before
+writing. Delete those pairs from a <code>.copy()</code> to copy the others. Glyport refuses
+kerning read from another font.</p>
+<p>A nonempty plain dict can add or change pairs but must include every current
+pair. It has no record of which omissions were deliberate, so Glyport refuses
+the write and names any omitted pairs. This also applies to <code>dict(table)</code>.
+Assigning <code>{}</code> explicitly clears the entire master, including missing-group
+pairs. A copy emptied with <code>table.clear()</code> still checks for intervening edits.
+Setting a pair to zero in a replacement erases it in FontLab.
+For individual edits use <code>setKerningForPair</code> or <code>removeKerningForPair</code>.
+<code>kerningForPair</code> returns <code>None</code> for a missing explicit pair.</p>
 <p><code>glyph.rightKerningGroup</code>/<code>leftKerningGroup</code> read the currently selected master's
 FontLab class used on the pair's left (VFJ "1st") or right side, respectively.
 Assigning a group name updates membership across all independent-class masters;
@@ -1981,13 +2003,10 @@ raises <code>UnsupportedCapability("GSNode.id")</code>.</p>
 <li><code>localize(value)</code> returns a string unchanged. For a dict it tries the
   bridge's <code>ui_language()</code>, then its primary subtag (<code>de-CH</code> -&gt; <code>de</code>), then
   <code>"en"</code>, then the first value; <code>{}</code> gives <code>""</code>.</li>
-<li><code>Message(message, title="Alert", OKButton=None)</code>, <code>AskString(message,
-  value=None, title="Glyphs", OKButton=None, placeholder=None)</code>,
+<li><code>Message(message, title="Alert", OKButton=None)</code>, <code>AskString(message, value=None, title="Glyphs", OKButton=None, placeholder=None)</code>,
   <code>GetFolder(message=None, allowsMultipleSelection=False, path=None)</code>,
-  <code>GetOpenFile(message=None, title=None, allowsMultipleSelection=False,
-  filetypes=None, path=None)</code>, <code>GetFile</code> (SDK alias of <code>GetOpenFile</code> without
-  <code>path</code>) and <code>GetSaveFile(message=None, ProposedFileName=None, filetypes=None,
-  filetype=None)</code> return what the bridge answers. <code>GetSaveFile</code> also accepts the
+  <code>GetOpenFile(message=None, title=None, allowsMultipleSelection=False, filetypes=None, path=None)</code>, <code>GetFile</code> (SDK alias of <code>GetOpenFile</code> without
+  <code>path</code>) and <code>GetSaveFile(message=None, ProposedFileName=None, filetypes=None, filetype=None)</code> return what the bridge answers. <code>GetSaveFile</code> also accepts the
   current SDK spelling <code>proposedFileName=</code> (not both). A single <code>filetype</code> or a
   string <code>filetypes</code> reaches the bridge as a one-item list.</li>
 </ul>

@@ -770,8 +770,7 @@ It preserves <code>None</code>, empty text and Unicode text. It does not manufac
 description from a glyph name or Python's Unicode database.</p>
 <p>In FontLab, access the public facade on the GUI thread. To share an activated
 session, call <code>gp.activate()</code> after <code>from fly import gp</code> and before the public
-import below. Outside FontLab, first call <code>import fly.gp.GlyphsApp as gs;
-gs.use_backend(backend, profile="glyphs4")</code> with an explicit backend, before
+import below. Outside FontLab, first call <code>import fly.gp.GlyphsApp as gs; gs.use_backend(backend, profile="glyphs4")</code> with an explicit backend, before
 accessing <code>Glyphs</code>. See <a href="https://github.com/fontlabcom/fontlab-glyport/blob/main/src_docs/md/glyphs-cocoa-and-vanilla.md#ordinary-glyphs-imports">ordinary imports and backend binding</a>.</p>
 <p>Query the global metadata explicitly:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">fly.gp.GlyphsApp</span><span class="w"> </span><span class="kn">import</span> <span class="n">Glyphs</span>
