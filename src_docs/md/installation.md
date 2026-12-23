@@ -12,7 +12,7 @@ Host code targets Python 3.11 arm64; metadata permits Python 3.11+ externally. A
 
 Install the Glyport distribution and its matching reviewed App wheel with uv into the selected interpreter. Editable installation into FontLab is owner-managed.
 
-Do not change FontLab's live environment without the owner's instruction; choose that interpreter explicitly. Installation includes `fissix>=24.4.24` `glyphslib>=6.16.1` and `fontlab-fontlabapp>=1.2.10`. Supply the genuine reviewed App release alongside Glyport. This does not imply registry availability or native acceptance. See DEPENDENCIES.md. GlyphData supplies named-glyph categories; imports and data loading stay lazy. A sys.path launcher does not install dependencies. Glyport never installs packages automatically. Optional extras, retained for existing installers:
+Do not change FontLab's live environment without the owner's instruction; choose that interpreter explicitly. Installation includes `fissix>=24.4.24` `glyphslib>=6.16.1` and `fontlab-fontlabapp>=1.2.44`. Supply the genuine reviewed App release alongside Glyport. This does not imply registry availability or native acceptance. See DEPENDENCIES.md. GlyphData supplies named-glyph categories; imports and data loading stay lazy. A sys.path launcher does not install dependencies. Glyport never installs packages automatically. Optional extras, retained for existing installers:
 
 | Extra       | Purpose                                                                                                      |
 | ----------- | ------------------------------------------------------------------------------------------------------------ |

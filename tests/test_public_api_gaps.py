@@ -145,7 +145,7 @@ def test_project_and_host_installer_require_app_release_floor():
 
     project = tomllib.loads((Path(__file__).parents[1] / "pyproject.toml").read_text())
     dependencies = project["project"]["dependencies"]
-    assert "fontlab-fontlabapp>=1.2.10" in dependencies
+    assert "fontlab-fontlabapp>=1.2.44" in dependencies
     assert project["tool"]["fontlab-install"]["dependencies"] == dependencies
 
 

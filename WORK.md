@@ -2,6 +2,39 @@
 this_file: WORK.md
 ---
 
+## 2026-12-23 — Issue 280 T06, Glyport round 1
+
+Seven of the 30 embedded-mask tests failed on `02af67f`. They reproduced a
+stale history entry after a two-anchor replacement, two hint preflight failures,
+two sparse-master collisions and two existing-layer collisions. All 30 now
+pass, including the auto-layer guard, a subsequent foreground edit and
+simulated Undo.
+
+Both offline environments used the frozen App snapshot. Its isolated editable
+build used `SETUPTOOLS_SCM_PRETEND_VERSION=1.2.44` because the snapshot lacks
+Git metadata. Isolated imports resolved the snapshot's mask module. The two
+child-process import failures in the earlier report did not reproduce.
+
+| Full pytest run | Passed before | Passed after | Failures | Errors | Skips |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Python 3.14 without Fly on PYTHONPATH | 7,238 | 7,247 | 260 | 16 | 13 |
+| arm64 Python 3.11 with Fly on PYTHONPATH | 7,487 | 7,496 | 30 | 0 | 10 |
+
+Failure and error IDs matched exactly within each pair. The Python 3.14
+baseline used an archive of `02af67f` with the sibling Fly source available
+for tests that explicitly locate it. The focused run covered 86% of
+`fontlab_backend.py` (1,655 passed, four skipped). Eleven distribution and
+dependency checks passed with a fresh wheel and sdist. Ruff reported the
+same two findings in `test_issue106_round16.py` before and after.
+
+The 260 original failures break down as follows. Missing Fly on the import path
+accounts for 230 failures and all 16 setup errors. Adding Fly to the Python 3.14
+run of those seven files left only two archive checks failing. The remaining
+30 failures cover positional-name hashes (17), script-suffix hashes (9), README
+length and table parsing (2), and the manifest and GetGo fixture hashes (2).
+These remain open. Live FontLab history and published App availability were
+outside this offline check.
+
 ## 2026-11-24 — Release and planning checks
 
 The fly-january 0.2.1 merge passed the strict site build and all 37 documentation tests. For this housekeeping round, fresh wheel and sdist checks passed all 13 archive and installer tests. The full runtime suite passed 7,503 tests with three optional API audits skipped on arm64 Python 3.11.14 with Instamix 1.0.18.

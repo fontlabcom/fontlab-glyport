@@ -1479,17 +1479,16 @@ class FontLabBackend(OutlineOperations):
         Undo; with the layer and glyph notified around it, it is one step, or
         part of the enclosing glyport undo group.
         """
-        self._require_editable_layer(layer_id)
-        if masks.is_view(self._object(layer_id)):
-            self._own_background(layer_id)
-        layer_name = self._layer_name(
-            layer_id
-        )  # refuse an unnamed mask before any mutation
+        embedded = masks.is_view(self._require_editable_layer(layer_id))
+        if not embedded:
+            layer_name = self._layer_name(layer_id)
         glyph_id = self._parents[layer_id]
         tool_font = self._tool_font(self._parents[glyph_id], capability)
         edit = self._resolve_tool("edit_layer_hints", capability)
         glyph_name = self._object(glyph_id).name
-        self._writable_layer(layer_id)
+        layer = self._own_background(layer_id)
+        if embedded:
+            layer_name = layer.name
         self._prepare_layer(layer_id)
         self._commit_layer_edits(layer_id)
         edit(
@@ -2013,14 +2012,25 @@ class FontLabBackend(OutlineOperations):
         ):
             return  # pure staging/eligibility refusal: nothing to restore or publish
         self._native()  # refuse a missing host before changing recovery state
-        if isinstance(original, _PendingLayer):
+        moved = masks.is_view(original) and not masks.is_view(layer)
+        if isinstance(original, _PendingLayer) or moved:
+            glyph_id = self._parents[layer_id]
+            if moved and layer_id not in self._moved_backgrounds.get(glyph_id, ()):
+                raise StaleNativeObject(layer_id)
             if masks.is_view(layer):
-                masks.remove(self._object(self._parents[layer_id]), layer)
+                masks.remove(self._object(glyph_id), layer)
             elif not isinstance(layer, _PendingLayer):
+                if moved:
+                    from .native_layer_copy import any_shape
+
+                    layer.takeShapes(any_shape(self))
+                    original.addShapes(list(shapes))
                 native_id = layer.id
-                self._object(self._parents[layer_id]).removeLayer(layer)
+                self._object(glyph_id).removeLayer(layer)
                 self._changed.pop(("layer", native_id), None)
                 self._prepared.pop(("layer", native_id), None)
+                if glyph_id in self._moved_backgrounds:
+                    self._moved_backgrounds[glyph_id].discard(layer_id)
             self._objects[layer_id] = original
             self._pending_layer_updates.discard(layer_id)
         else:
@@ -2393,11 +2403,23 @@ class FontLabBackend(OutlineOperations):
         from .native_layer_copy import any_shape
 
         foreground = view.ownerLayer
-        glyph = self._object(self._parents[layer_id])
+        glyph_id = self._parents[layer_id]
+        glyph = self._object(glyph_id)
+        package = self._object(self._parents[glyph_id])
+        name = f"mask.{foreground.name}"
+        folded = name.casefold()
+        # A sparse master can claim the new mask even without a stored layer.
+        if any(master.casefold() == folded for master in package.masters) or any(
+            layer.name.casefold() == folded for layer in glyph.layers
+        ):
+            raise UnsupportedCapability(
+                f"Layer name {name!r} is already in use",
+                capability="GSLayer.background",
+            )
         self._prepare_layer(layer_id)
         active = glyph.activeLayer
         made = self._native().flLayer()
-        made.name = f"mask.{foreground.name}"
+        made.name = name
         made.isService = True
         made.advanceWidth = foreground.advanceWidth
         shapes = list(view.takeShapes(any_shape(self)))
@@ -2413,7 +2435,7 @@ class FontLabBackend(OutlineOperations):
             view.addShapes(shapes)
             raise
         self._objects[layer_id] = made
-        self._moved_backgrounds.setdefault(self._parents[layer_id], set()).add(layer_id)
+        self._moved_backgrounds.setdefault(glyph_id, set()).add(layer_id)
         # The glyph's checkpoint has no such layer. One of its own would keep the
         # new layer in the font after Undo (seen live on 9.2.9835).
         self._prepared["layer", made.id] = made

@@ -91,10 +91,11 @@ Support is specific to tests, native builds and retained receipts. Native checks
 
 ## Shared App mechanics
 
-Glyport needs `fontlab-fontlabapp>=1.2.10` (one floor; see DEPENDENCIES.md). App owns the generic Qt and FontLab mechanics below; Glyport keeps every Cocoa, Vanilla and Glyphs policy. Native qualification of each row remains separate.
+Glyport needs `fontlab-fontlabapp>=1.2.44` (one floor; see DEPENDENCIES.md). App owns the generic Qt and FontLab mechanics below; Glyport keeps every Cocoa, Vanilla and Glyphs policy. Native qualification of each row remains separate.
 
 | App module                 | Purpose                                                      | What stays in Glyport                                                 |
 | -------------------------- | ------------------------------------------------------------ | --------------------------------------------------------------------- |
+| `masters.background.mask` | Embedded background detection and owner lookup                | Glyphs background edits and history scope                             |
 | `contours.affine`          | Six-number affine helpers                                    | Glyphs drawing context                                                |
 | `qt.painting.editor`       | Glyph-editor painter registry, `PaintContext`                | Glyphs phases and the `before_native_layer` refusal                   |
 | `qt.menus`                 | Owned menu actions, tool windows, deferred teardown          | Glyphs menu names, NSMenuItem sync, Apply/Cancel dialog               |

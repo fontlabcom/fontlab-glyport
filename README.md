@@ -30,7 +30,7 @@ Host code targets Python 3.11 arm64; metadata permits Python 3.11+ externally. A
 
 Install the Glyport distribution and its matching reviewed App wheel with uv into the selected interpreter. Editable installation into FontLab is owner-managed.
 
-Do not change FontLab's live environment without the owner's instruction; choose that interpreter explicitly. Installation includes `fissix>=24.4.24` `glyphslib>=6.16.1` and `fontlab-fontlabapp>=1.2.10`. Supply the genuine reviewed App release alongside Glyport. This does not imply registry availability or native acceptance. See DEPENDENCIES.md. GlyphData supplies named-glyph categories; imports and data loading stay lazy. A sys.path launcher does not install dependencies. Glyport never installs packages automatically. Optional extras, retained for existing installers:
+Do not change FontLab's live environment without the owner's instruction; choose that interpreter explicitly. Installation includes `fissix>=24.4.24` `glyphslib>=6.16.1` and `fontlab-fontlabapp>=1.2.44`. Supply the genuine reviewed App release alongside Glyport. This does not imply registry availability or native acceptance. See DEPENDENCIES.md. GlyphData supplies named-glyph categories; imports and data loading stay lazy. A sys.path launcher does not install dependencies. Glyport never installs packages automatically. Optional extras, retained for existing installers:
 
 | Extra       | Purpose                                                                                                      |
 | ----------- | ------------------------------------------------------------------------------------------------------------ |
@@ -128,10 +128,11 @@ Support is specific to tests, native builds and retained receipts. Native checks
 
 ## Shared App mechanics
 
-Glyport needs `fontlab-fontlabapp>=1.2.10` (one floor; see DEPENDENCIES.md). App owns the generic Qt and FontLab mechanics below; Glyport keeps every Cocoa, Vanilla and Glyphs policy. Native qualification of each row remains separate.
+Glyport needs `fontlab-fontlabapp>=1.2.44` (one floor; see DEPENDENCIES.md). App owns the generic Qt and FontLab mechanics below; Glyport keeps every Cocoa, Vanilla and Glyphs policy. Native qualification of each row remains separate.
 
 | App module                 | Purpose                                                      | What stays in Glyport                                                 |
 | -------------------------- | ------------------------------------------------------------ | --------------------------------------------------------------------- |
+| `masters.background.mask` | Embedded background detection and owner lookup                | Glyphs background edits and history scope                             |
 | `contours.affine`          | Six-number affine helpers                                    | Glyphs drawing context                                                |
 | `qt.painting.editor`       | Glyph-editor painter registry, `PaintContext`                | Glyphs phases and the `before_native_layer` refusal                   |
 | `qt.menus`                 | Owned menu actions, tool windows, deferred teardown          | Glyphs menu names, NSMenuItem sync, Apply/Cancel dialog               |

@@ -14,7 +14,8 @@ import pytest
 from test_layer_copy_append import _NATIVE_SERIAL, native_copy  # noqa: F401
 
 from fontlab_glyport.errors import UnsupportedCapability
-from fontlab_glyport.model.backend import AnchorInfo, GuideInfo
+from fontlab_glyport.model import GSAnchor
+from fontlab_glyport.model.backend import AnchorInfo, GuideInfo, HintInfo
 
 
 class View:
@@ -165,6 +166,10 @@ def scene(native_copy):  # noqa: F811
     def add(made, back):
         made.isMaskLayer = made.isService = made.name.startswith("mask.")
         for body in n.glyph.layers:
+            if body.name.casefold() == made.name.casefold():
+                # FontLab's addLayer renames and hides the previous layer.
+                body.name += " 1"
+                body.isVisible = False
             if made.name == f"mask.{body.name}":
                 body.mask = made
         n.glyph.layers.append(made)
@@ -338,6 +343,154 @@ def test_collection_rollback_restores_shapes_and_leaves_the_layer_alone(scene):
     b.restore_collection(token, state)
     assert [s.id for s in scene.layer.embedded] == [s.id for s in scene.shapes]
     assert scene.state() == scene.before
+
+
+def assert_embedded(scene, token, *other_layers):
+    b = scene.backend
+    assert scene.glyph.layers == [scene.layer, scene.bold, *other_layers]
+    assert scene.glyph.activeLayer is scene.bold
+    assert scene.layer.embedded == scene.shapes
+    if not other_layers:
+        assert scene.layer.mask is None
+    assert scene.state() == scene.before
+    view = b._object(token)
+    assert isinstance(view, View) and view.ownerLayer is scene.layer
+    assert not b._changed and not b._prepared and not b._pending_layer_updates
+    assert b._undo_name is None
+
+
+def test_background_anchor_failure_restores_embedded_shapes_and_allows_retry(
+    scene, monkeypatch
+):
+    b = scene.backend
+    foreground = scene.proxy.layers[0]
+    background = foreground.background
+    anchors = [GSAnchor("a", (1, 2)), GSAnchor("b", (3, 4))]
+    for shape in scene.shapes:
+        shape.clone = lambda shape=shape: copy(shape)
+    b._build_anchor = lambda a: NS(
+        id=next(_NATIVE_SERIAL), isValid=True, name=a.name, point=point(a.x, a.y)
+    )
+    kind = type(scene.layer)
+    add = kind.addAnchor
+
+    def fail_second(mask, anchor):
+        assert mask is scene.layer.mask and mask.shapes == scene.shapes
+        if mask.anchors:
+            assert mask.anchors[0].name == "a" and anchor.name == "b"
+            raise RuntimeError("second anchor")
+        add(mask, anchor)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(kind, "addAnchor", fail_second)
+        with pytest.raises(RuntimeError, match="second anchor"):
+            background.anchors = anchors
+    assert_embedded(scene, background.id)
+    assert background.id not in b._moved_backgrounds.get(scene.gid, ())
+    assert not list(background.anchors)
+    for _, items, _ in scene.calls:
+        assert all(item is scene.layer or item is scene.glyph for item in items)
+    width = foreground.width
+    foreground.width = width + 10
+    assert scene.layer.advanceWidth == width + 10
+    foreground.width = width
+    assert_embedded(scene, background.id)
+    background.anchors = anchors
+    assert [a.name for a in background.anchors] == ["a", "b"]
+    assert scene.layer.mask.shapes == scene.shapes
+    assert scene.state() == scene.before
+    # Undo returns the original shapes to their foreground.
+    scene.glyph.removeLayer(scene.layer.mask)
+    scene.layer.embedded = list(scene.shapes)
+    scene.marker += 1
+    assert not list(background.anchors)
+    assert_embedded(scene, background.id)
+
+
+@pytest.mark.parametrize("check", ["_tool_font", "_resolve_tool"])
+def test_hint_preflight_refusal_leaves_embedded_background_in_place(scene, check):
+    b = scene.backend
+    token = b.background_layer(scene.lid).id
+
+    def refuse(*args):
+        raise UnsupportedCapability("refused hint edit")
+
+    b._tool_font = lambda *args: scene.fid
+    setattr(b, check, refuse)
+    with pytest.raises(UnsupportedCapability, match="refused hint edit"):
+        b.add_hint(token, HintInfo(True, 10, 20))
+    assert_embedded(scene, token)
+    assert not scene.calls
+
+
+@pytest.mark.parametrize("master_index", [0, 2])
+def test_hint_refuses_auxiliary_mask_named_like_pending_master_before_move(
+    scene, master_index
+):
+    b = scene.backend
+    scene.package.masters = ["Regular", "Bold"]
+    scene.package.masters.insert(master_index, "mask.Aux")
+    aux = scene.module.flLayer()
+    aux.name = "Aux"
+    aux.embedded, scene.layer.embedded = scene.layer.embedded, []
+    scene.glyph.layers.append(aux)
+    token = scene.proxy.layers[3].background.id
+    edits = []
+    b._tool_font = lambda *args: scene.package.fgId
+    b._resolve_tool = lambda *args: lambda **fields: edits.append(fields)
+    with pytest.raises(UnsupportedCapability):
+        b.add_hint(token, HintInfo(True, 10, 20))
+    assert aux.embedded == scene.shapes and aux.mask is None
+    assert scene.glyph.layers == [scene.layer, scene.bold, aux]
+    assert scene.glyph.activeLayer is scene.bold and scene.state() == scene.before
+    assert isinstance(b._object(token), View) and b._object(token).ownerLayer is aux
+    assert not edits and not scene.calls
+    assert not b._changed and not b._prepared and not b._pending_layer_updates
+
+
+def test_hint_tool_edits_the_new_mask_by_name(scene):
+    b = scene.backend
+    token = b.background_layer(scene.lid).id
+    edits = []
+    b._tool_font = lambda *args: scene.package.fgId
+    b._resolve_tool = lambda *args: lambda **fields: edits.append(fields)
+    b.add_hint(token, HintInfo(True, 10, 20))
+    assert [edit["layer_name"] for edit in edits] == ["mask.Regular"]
+    assert scene.layer.mask is b._object(token)
+    assert scene.layer.mask.shapes == scene.shapes and not scene.layer.embedded
+    assert scene.state() == scene.before and len(scene.calls) == 2
+
+
+def test_auto_foreground_refuses_embedded_background_write_before_history(scene):
+    scene.layer.autoLayer = True
+    b = scene.backend
+    token = b.background_layer(scene.lid).id
+    with pytest.raises(UnsupportedCapability, match="auto layer"):
+        b.set_lib(token, {"own": 1})
+    assert_embedded(scene, token)
+    assert not scene.calls
+
+
+@pytest.mark.parametrize("name", ["mask.Regular", "mask.REGULAR"])
+def test_background_move_refuses_a_name_collision_before_changing_either_mask(
+    scene, name
+):
+    old = scene.module.flLayer()
+    old.name = name
+    old.isVisible = True
+    old.lib = {"old": 1}
+    original = type(scene.shapes[0])()
+    old.shapes = [original]
+    scene.glyph.addLayer(old, False)
+    mask = scene.layer.mask
+    b = scene.backend
+    token = b.background_layer(scene.lid).id
+    with pytest.raises(UnsupportedCapability):
+        b.set_lib(token, {"own": 1})
+    assert_embedded(scene, token, old)
+    assert scene.layer.mask is mask and old.shapes == [original]
+    assert old.name == name and old.isVisible and old.lib == {"old": 1}
+    assert not scene.calls
 
 
 def test_tools_that_find_layers_by_name_refuse_an_embedded_background(scene):

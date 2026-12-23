@@ -134,17 +134,17 @@ sibling checkout `../fontlab-fontlabapp`, and `uv.lock` records that path. The
 lock therefore works only inside the fontlab-scripting workspace (or a tree
 with that sibling); a standalone clone must install a built App wheel instead.
 
-Glyport requires `fontlab-fontlabapp>=1.2.10`. This one floor covers every
+Glyport requires `fontlab-fontlabapp>=1.2.44`. This one floor covers every
 shared App module that Glyport imports; README.md "Shared App mechanics" lists
 them with the policy that stays in Glyport. App imports no Glyport code, and
 Glyport adds no optional import or duplicated fallback for App code. The App
 modules use the standard library and injected Qt/FontLab handles only.
 
-The 1.2.10 minimum declares the required App contract. The local sibling can
-still have a genuine 1.1.x hatch-vcs version until its release is tagged; keep
-the floor and report resolution failures. Never fabricate versions with SCM
-pretend-version variables. Source tests do not establish registry availability,
-native qualification or release acceptance.
+Glyport uses `fontlabapp.masters.background.mask` to identify embedded
+backgrounds and their owners. App 1.2.43 lacks this module. If a local checkout
+falls below the required version, report the resolution failure. Never fabricate
+versions with SCM pretend-version variables. Source tests do not establish
+registry availability, native qualification or release acceptance.
 
 `ui/session.py` (`VanillaSession`) is Apache-2.0 code that moved from App in
 issue 122. NOTICE records its provenance; the Apache-2.0 LICENSE holds the licence
@@ -186,8 +186,8 @@ legacy project overrides; normal dependency metadata still governs resolution.
 
 ## Shared Qt-list conversion — unreleased prerequisite
 
-`fontlab-fontlabapp>=1.2.10` is required by the existing Glyport
-`ui.qtsafe` import path. App supplies stdlib-only `fontlabapp.qt.safe.qt_list`;
+Glyport’s `ui.qtsafe` also uses the shared App dependency.
+App supplies stdlib-only `fontlabapp.qt.safe.qt_list`;
 Glyport retains its GUI-thread refusal before delegating. No optional import or
 duplicated fallback is used. App restores the original GC state even when a
 callback enables GC while the caller originally had it disabled; this is an

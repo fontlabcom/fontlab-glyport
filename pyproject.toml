@@ -12,7 +12,7 @@ requires-python = ">=3.11"
 license = "Apache-2.0 AND Unicode-3.0 AND CC0-1.0"
 license-files = ["LICENSE", "LICENSE-UNICODE-3.0", "NOTICE"]
 dependencies = [
-  "fontlab-fontlabapp>=1.2.10",
+  "fontlab-fontlabapp>=1.2.44",
   "fontlab-python-pens>=1.0.0",
   "fissix>=24.4.24",
   "glyphslib>=6.16.1",
@@ -89,7 +89,7 @@ override-dependencies = ["fontlab-remopy; python_version < '3'"]
 # install.vfpy: reverse-domain id; FontLab keeps Extensions/<id>/install.log.
 id = "com.fontlab.glyport"
 dependencies = [
-  "fontlab-fontlabapp>=1.2.10",
+  "fontlab-fontlabapp>=1.2.44",
   "fontlab-python-pens>=1.0.0",
   "fissix>=24.4.24",
   "glyphslib>=6.16.1",

@@ -240,10 +240,7 @@ def test_artifacts_when_built_then_metadata_preserves_extras_entrypoint_and_read
         }
         requirements = message.get_all("Requires-Dist")
         assert "glyphslib>=6.16.1" in requirements
-        assert "fontlab-fontlabapp>=1.2.10" in requirements, (
-            "One App floor for every shared module (README 'Shared App mechanics'); "
-            "the audited private candidate supplies all imported contracts"
-        )
+        assert "fontlab-fontlabapp>=1.2.44" in requirements
         app_requirement = Requirement(
             next(r for r in requirements if r.startswith("fontlab-fontlabapp>="))
         )
@@ -251,11 +248,9 @@ def test_artifacts_when_built_then_metadata_preserves_extras_entrypoint_and_read
             assert old_release not in app_requirement.specifier, (
                 f"App {old_release} lacks the audited contract closure"
             )
-        assert "1.2.10" in app_requirement.specifier, (
-            "The genuine reviewed App candidate must satisfy the floor"
-        )
-        assert "1.2.9" not in app_requirement.specifier, (
-            "App 1.2.10 is the release floor (own_menu seam)"
+        assert "1.2.44" in app_requirement.specifier
+        assert "1.2.43" not in app_requirement.specifier, (
+            "App 1.2.43 lacks masters.background.mask"
         )
         assert "0.2.26.dev0" not in app_requirement.specifier, (
             "Retain the stricter whole-cohort floor; qtsafe alone is insufficient"

@@ -4,7 +4,9 @@ this_file: CHANGELOG.md
 
 ## Unreleased
 
-- Issue 280: backgrounds that FontLab 9.2 stores inside their layer. Clearing, copying and rolling back a background no longer touch the layer it belongs to. Anchors, guides, hints, user data, colour and metrics keys written to such a background first move it to a mask layer of its own. Needs the fontlab-fontlabapp release that has `masters/background/mask.py` (after 1.2.43).
+- Issue 280 T06. A failed anchor replacement now restores the embedded shapes and removes the temporary mask from the glyph and Undo batch. Hint edits check font and tool availability before moving shapes. Glyport refuses a move that would rename and hide an existing layer. Offline tests cover rollback, retry, simulated Undo and the auto-layer guard.
+
+- Issue 280. Glyport supports backgrounds that FontLab 9.2 stores inside their layer. Clearing, copying and rolling back a background preserve the foreground. Anchors, guides, hints, user data, colour and metrics keys written to such a background first move it to a mask layer of its own. Requires `fontlab-fontlabapp>=1.2.44` for `masters/background/mask.py`.
 
 - The documentation uses fly-january 0.4.0 or later (remote theme assets) and keeps MaterialX assets local.
 
