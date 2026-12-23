@@ -373,3 +373,25 @@ def test_history_uses_the_layer_token_for_its_embedded_background(scene):
     b.background_layer(scene.lid)
     assert _entry_token(b, "layer", scene.layer) == scene.lid
     assert _entry_token(b, "layer", View(scene.layer)) == scene.lid
+
+
+def test_layer_transform_leaves_the_embedded_background_in_place(scene, monkeypatch):
+    from fontlab_glyport.model import fontlab_backend
+
+    b, layer = scene.backend, scene.layer
+    moved = []
+
+    def apply(self, transform):  # FontLab 9.2 moves the stored mask too
+        moved.append(transform)
+        for shape in self.embedded:
+            shape.transform = "moved"
+
+    monkeypatch.setattr(type(layer), "applyTransform", apply, raising=False)
+    monkeypatch.setattr(
+        fontlab_backend, "_import_qtgui", lambda: NS(QTransform=lambda *v: v)
+    )
+    monkeypatch.setattr(b, "_stage_shapes", lambda lid: ())
+    before = [shape.transform for shape in layer.embedded]
+    b.transform_layer(scene.lid, (1, 0, 0, 1, 7, 0))
+    assert moved == [(1, 0, 0, 1, 7, 0)]
+    assert [shape.transform for shape in layer.embedded] == before

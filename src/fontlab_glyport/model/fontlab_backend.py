@@ -3133,7 +3133,12 @@ class FontLabBackend(OutlineOperations):
         self._prepare_layer(layer_id)
         for shape, clone in staged:
             self._own_shape(layer_id, shape, clone=clone)
+        # FontLab also moves the mask stored in the layer; a Glyphs background stays.
+        background = () if masks.is_view(layer) else masks.embedded_shapes(layer)
+        kept = [(shape, shape.transform) for shape in background]
         layer.applyTransform(transform)
+        for shape, before in kept:
+            shape.transform = before
         self._touch_layer(layer_id)
 
     def set_anchor_position(self, anchor_id: str, x: float, y: float) -> None:
