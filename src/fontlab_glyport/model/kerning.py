@@ -131,14 +131,16 @@ def _refuse_changed(master, changed):
         )
 
 
-def _refuse_stored_zeros(master, value, pairs, current):
+def _refuse_stored_zeros(master, value, pairs, current, ids):
     """FontLab erases a pair set to zero, so a stored zero cannot be copied."""
+    # Compare glyph ids: a glyph can be renamed after the read.
+    stored = {(left, right) for left, right, n in value._original.values() if n == 0}
     zeros = [
         f"{pair.left} {pair.right}"
         for pair in pairs
         if not pair.value
         and current.get((pair.left, pair.right)) != 0
-        and value._original.get((pair.left, pair.right), (None, None, None))[2] == 0
+        and (ids.get(pair.left, pair.left), ids.get(pair.right, pair.right)) in stored
     ]
     if zeros:
         raise UnsupportedCapability(
@@ -205,7 +207,7 @@ def replacement_pairs(font, master, value, current) -> tuple[KerningPair, ...]:
     if not snapshot:
         _refuse_changed(master, current.keys() - {(p.left, p.right) for p in pairs})
     elif source_master != master:
-        _refuse_stored_zeros(master, value, pairs, current)
+        _refuse_stored_zeros(master, value, pairs, current, ids)
     # Setting zero erases a FontLab pair. Preserve untouched stored zeros.
     return tuple(p for p in pairs if p.value or current.get((p.left, p.right)) == 0)
 

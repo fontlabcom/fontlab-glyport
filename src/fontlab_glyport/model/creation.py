@@ -35,15 +35,55 @@ def glyph_json(reply):
     return data
 
 
-def element_component(element):
-    """The component of an element: direct, or inside ``elementData``; else None.
+def shared_parts(data):
+    """The shared elements and element data of a glyph, each by its id."""
+    elements, contents = {}, {}
+    for layer in data["layers"]:
+        for holder in (layer, layer.get("mask"), layer.get("bones")):
+            for element in (holder or {}).get("elements") or ():
+                if not isinstance(element, dict) or "href" in element:
+                    continue
+                if "id" in element:
+                    elements[element["id"]] = element
+                stored = element.get("elementData")
+                if isinstance(stored, dict) and "id" in stored:
+                    contents[stored["id"]] = stored
+    return elements, contents
 
-    ``elementData`` can also be a string that names a shared outline.
+
+def resolved(element, elements, contents):
+    """The element with its shared parts filled in; refuse a missing one.
+
+    FontLab writes a part that it has already written as the bare id or as
+    ``{"href": id}``.
     """
-    if "component" in element:
-        return element["component"]
-    data = element.get("elementData")
-    return data.get("component") if isinstance(data, dict) else None
+
+    def target(label, known):
+        if isinstance(label, str) and label in known:
+            return known[label]
+        raise UnsupportedCapability(
+            f"get_glyph refers to shared data that it does not contain: {label!r}",
+            capability=CAPABILITY,
+        )
+
+    if not isinstance(element, dict):
+        element = target(element, elements)
+    elif "href" in element:
+        element = {**target(element["href"], elements), **element}
+    stored = element.get("elementData")
+    if isinstance(stored, dict) and "href" in stored:
+        stored = stored["href"]
+    if isinstance(stored, str):
+        element = {**element, "elementData": target(stored, contents)}
+    return element
+
+
+def element_component(element):
+    """The component of a resolved element, direct or in ``elementData``; else None."""
+    component = element.get("component")
+    if component is None and isinstance(element.get("elementData"), dict):
+        component = element["elementData"].get("component")
+    return component if isinstance(component, dict) else None
 
 
 def required(data, names):
@@ -52,18 +92,19 @@ def required(data, names):
     Component base, order, complete transform and width must survive. When a
     restore is needed the entire original JSON (including anchors) is submitted.
     """
-    return {
-        layer["name"]: (
-            [
-                (index, component, element.get("transform"))
-                for index, element in enumerate(layer.get("elements", []))
-                if (component := element_component(element)) is not None
-            ],
-            layer.get("advanceWidth"),
-        )
-        for layer in data["layers"]
-        if layer.get("name") in names
-    }
+    shared = shared_parts(data)
+    result = {}
+    for layer in data["layers"]:
+        if layer.get("name") not in names:
+            continue
+        elements = [resolved(e, *shared) for e in layer.get("elements", [])]
+        components = [
+            (index, component, element.get("transform"))
+            for index, element in enumerate(elements)
+            if (component := element_component(element)) is not None
+        ]
+        result[layer["name"]] = (components, layer.get("advanceWidth"))
+    return result
 
 
 def signatures(glyph, names):

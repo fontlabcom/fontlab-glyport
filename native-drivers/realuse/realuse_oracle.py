@@ -74,10 +74,19 @@ GLYPH_NOISE = frozenset({"lastModified"})
 
 
 def element_component(element: dict) -> dict | None:
-    """The element's component: FontLab writes it directly or inside ``elementData``."""
+    """The element's component, direct or in ``elementData``; else None.
+
+    The rule of ``fontlab_glyport.model.creation.element_component``. A layer alone
+    cannot resolve a reference to shared data, so that is an error, not "none".
+    """
+    stored = element.get("elementData") if isinstance(element, dict) else element
+    if isinstance(element, dict) and "href" in element:
+        stored = element
+    if isinstance(stored, str) or (isinstance(stored, dict) and "href" in stored):
+        raise ValueError(f"shared element data is not resolved: {stored!r}")
     component = element.get("component")
-    if component is None and isinstance(element.get("elementData"), dict):
-        component = element["elementData"].get("component")
+    if component is None and isinstance(stored, dict):
+        component = stored.get("component")
     return component if isinstance(component, dict) else None
 
 

@@ -4,9 +4,9 @@ this_file: CHANGELOG.md
 
 ## Unreleased
 
-- Issue 280 T55. `font.kerning[bold.id] = font.kerning[regular.id]`, with or without `.copy()`, works again: kerning read from another master of the same font replaces all pairs of the target. Stale copies of the same master and kerning from another font are still refused. A stored zero pair that the target lacks is refused by name, because FontLab erases pairs that are set to zero.
+- Issue 280 T55. `font.kerning[bold.id] = font.kerning[regular.id]`, with or without `.copy()`, works again: kerning read from another master of the same font replaces all pairs of the target. Stale copies of the same master and kerning from another font are still refused. A stored zero pair that the target lacks is refused by name, because FontLab erases pairs that are set to zero. This also holds when a glyph was renamed after the copy.
 
-- Issue 280 T55. The check that protects composites while a glyph is created now also sees components that FontLab stores inside `elementData`. It read only the direct form. The real-use result checks read both forms too.
+- Issue 280 T55. The check that protects composites while a glyph is created now also sees components that FontLab stores inside `elementData`. It read only the direct form. The real-use result checks read both forms too. References to shared elements or element data are resolved within the glyph; Glyport refuses one that it cannot resolve instead of treating it as no component.
 
 - Issue 280 T52. Restored the exact bytes of `realuse/manifest.json` and six GetGo notes that v1.2.17 had reformatted; they match their recorded SHA-256 values again. README is below 200 lines and its App module table is readable by its check. The documentation test now pins the revised compatibility guide.
 

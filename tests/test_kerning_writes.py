@@ -188,6 +188,20 @@ def test_stored_zero_when_assigned_to_another_master_then_refused_by_name(state,
     assert backend.kerning_data["font", "bold"] == before
 
 
+def test_stored_zero_when_glyph_renamed_after_copy_then_still_refused(state):
+    backend, font = state
+    backend.kerning_data["font", "master"]["V", "A"] = 0
+    table = font.kerning["master"].copy()
+    backend.glyph_lists["font"] = (
+        GlyphInfo("glyph", "A", ()),
+        GlyphInfo("vee", "V.new", ()),
+    )
+    before = dict(backend.kerning_data["font", "bold"])
+    with pytest.raises(UnsupportedCapability, match="zero.*V.new A"):
+        font.kerning["bold"] = table
+    assert backend.kerning_data["font", "bold"] == before
+
+
 def test_stored_zero_when_target_master_has_it_then_copied(state):
     backend, font = state
     backend.kerning_data["font", "master"]["V", "A"] = 0

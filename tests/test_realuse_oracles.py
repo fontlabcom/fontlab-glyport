@@ -248,6 +248,32 @@ def test_placed_when_component_in_either_form_then_name_and_offset(form):
     assert R.components(layer) == ["dotlessi", "acute"]
 
 
+@pytest.mark.parametrize(
+    "element",
+    [
+        "stem",
+        {"href": "stem"},
+        {"elementData": "stem"},
+        {"elementData": {"href": "stem"}},
+    ],
+)
+def test_element_component_when_shared_reference_then_error_not_none(element):
+    R = load("realuse_oracle")
+    with pytest.raises(ValueError, match="stem"):
+        R.components({"elements": [element]})
+
+
+@pytest.mark.parametrize(
+    "element",
+    [{"component": None}, {"component": []}, {"elementData": {"contours": []}}],
+)
+def test_element_component_when_no_component_then_both_helpers_say_none(element):
+    from fontlab_glyport.model.creation import element_component
+
+    assert element_component(element) is None
+    assert load("realuse_oracle").element_component(element) is None
+
+
 def test_host_unlock_8512_when_upright_master_then_mark_xoffset_change_fails():
     R = load("realuse_oracle")
     before = _italic_composite()
