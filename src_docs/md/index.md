@@ -114,32 +114,32 @@ Support is specific to tests, native builds and retained receipts. Native checks
 
 Glyport needs `fontlab-fontlabapp>=1.2.44` (one floor; see DEPENDENCIES.md). App owns the generic Qt and FontLab mechanics below; Glyport keeps every Cocoa, Vanilla and Glyphs policy. Native qualification of each row remains separate.
 
-| App module                 | Purpose                                                      | What stays in Glyport                                                 |
-| -------------------------- | ------------------------------------------------------------ | --------------------------------------------------------------------- |
-| `masters.background.mask` | Embedded background detection and owner lookup                | Glyphs background edits and history scope                             |
-| `contours.affine`          | Six-number affine helpers                                    | Glyphs drawing context                                                |
-| `qt.painting.editor`       | Glyph-editor painter registry, `PaintContext`                | Glyphs phases and the `before_native_layer` refusal                   |
-| `qt.menus`                 | Owned menu actions, tool windows, deferred teardown          | Glyphs menu names, NSMenuItem sync, Apply/Cancel dialog               |
-| `qt.colors`                | Shared Qt colour conversion                                  | Cocoa and Vanilla colour adapters                                     |
-| `qt.safe`                  | GC-safe widget lists; `main_window`, `MainWindowNotFound`    | `HostUnavailable` mapping, NSApp proxies                              |
-| `core.edit_guards`         | History ownership, matching Font window and queue disclosure | Prospective Glyphs owners, retained batches and retry/recovery policy |
-| `qt.dialogs`               | Owned dialog execution, message boxes, file filters          | Answer injection, Glyphs dialog values and errors                     |
-| `core.native_tabs`         | Native tab sender and activation                             | Empty-tab text, source font, capability errors                        |
-| `core.signals.callbacks`   | Nested callback suppression                                  | Cocoa/Vanilla callback policy                                         |
-| `core.signals.connections` | Exact signal/slot tracking and reverse teardown              | Callbacks and owner cleanup                                           |
-| `qt.events.key`            | Handled-key routing                                          | Foreign keys, values and callbacks                                    |
-| `qt.events.resize`         | Resize forwarding                                            | Window and view frames                                                |
-| `qt.layouts.content`       | Contents-rectangle fitting                                   | Box title, style and child relayout                                   |
-| `qt.layouts.linear`        | Required/weak linear layout equations                        | Vanilla auto-layout parsing and errors                                |
-| `qt.layouts.stack`         | Stack distribution arithmetic                                | NSStackView orientation, insets, hidden views                         |
-| `qt.images.resources`      | Image lookup, retina selection, rendering                    | NSImage/NSCursor APIs                                                 |
-| `qt.images.view`           | Image fitting and QLabel presentation                        | NSImage enums, Vanilla image policy                                   |
-| `qt.numeric`               | Integer ranges and proportional setters                      | Clamping, ticks, exact values, busy/repaint                           |
-| `qt.properties`            | Known Qt property reads                                      | Known property names                                                  |
-| `qt.choices`               | Editable-choice setup, commit once                           | Callbacks, conversion, lifetime                                       |
-| `qt.tables.items`          | Qt text/checkbox table rows                                  | Columns, binding, callbacks, quiet scopes                             |
-| `qt.tables.selection`      | Model-row and table-range selection                          | Cocoa/Vanilla bounds, bindings, dispatch                              |
-| `qt.ui_graph`              | UI node graph and serialization                              | Frame parsing and adapters                                            |
+| App module | Purpose | What stays in Glyport |
+| --- | --- | --- |
+| `masters.background.mask` | Embedded background detection and owner lookup | Glyphs background edits and history scope |
+| `contours.affine` | Six-number affine helpers | Glyphs drawing context |
+| `qt.painting.editor` | Glyph-editor painter registry, `PaintContext` | Glyphs phases and the `before_native_layer` refusal |
+| `qt.menus` | Owned menu actions, tool windows, deferred teardown | Glyphs menu names, NSMenuItem sync, Apply/Cancel dialog |
+| `qt.colors` | Shared Qt colour conversion | Cocoa and Vanilla colour adapters |
+| `qt.safe` | GC-safe widget lists; `main_window`, `MainWindowNotFound` | `HostUnavailable` mapping, NSApp proxies |
+| `core.edit_guards` | History ownership, matching Font window and queue disclosure | Prospective Glyphs owners, retained batches and retry/recovery policy |
+| `qt.dialogs` | Owned dialog execution, message boxes, file filters | Answer injection, Glyphs dialog values and errors |
+| `core.native_tabs` | Native tab sender and activation | Empty-tab text, source font, capability errors |
+| `core.signals.callbacks` | Nested callback suppression | Cocoa/Vanilla callback policy |
+| `core.signals.connections` | Exact signal/slot tracking and reverse teardown | Callbacks and owner cleanup |
+| `qt.events.key` | Handled-key routing | Foreign keys, values and callbacks |
+| `qt.events.resize` | Resize forwarding | Window and view frames |
+| `qt.layouts.content` | Contents-rectangle fitting | Box title, style and child relayout |
+| `qt.layouts.linear` | Required/weak linear layout equations | Vanilla auto-layout parsing and errors |
+| `qt.layouts.stack` | Stack distribution arithmetic | NSStackView orientation, insets, hidden views |
+| `qt.images.resources` | Image lookup, retina selection, rendering | NSImage/NSCursor APIs |
+| `qt.images.view` | Image fitting and QLabel presentation | NSImage enums, Vanilla image policy |
+| `qt.numeric` | Integer ranges and proportional setters | Clamping, ticks, exact values, busy/repaint |
+| `qt.properties` | Known Qt property reads | Known property names |
+| `qt.choices` | Editable-choice setup, commit once | Callbacks, conversion, lifetime |
+| `qt.tables.items` | Qt text/checkbox table rows | Columns, binding, callbacks, quiet scopes |
+| `qt.tables.selection` | Model-row and table-range selection | Cocoa/Vanilla bounds, bindings, dispatch |
+| `qt.ui_graph` | UI node graph and serialization | Frame parsing and adapters |
 
 ## Module map
 

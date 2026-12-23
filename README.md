@@ -76,23 +76,9 @@ Activation supplies supported globals, including `Glyphs` and a snapshot `Font`,
 
 ## Public model additions
 
-The facade exports SDK constants (including `GSRTL=RTL=2`, `GSBIDI=BIDI=1`,
-`MOVE` and `GSGuideLine`). Constants name SDK vocabulary; unsupported operations
-still refuse explicitly. Plugin base classes import outside FontLab without
-binding a backend. See the [support matrix](src_docs/md/guides/COMPATIBILITY.md).
+The facade exports SDK constants (including `GSRTL=RTL=2`, `GSBIDI=BIDI=1`, `MOVE` and `GSGuideLine`). Constants name SDK vocabulary; unsupported operations still refuse explicitly. Plugin base classes import outside FontLab without binding a backend. See the [support matrix](src_docs/md/guides/COMPATIBILITY.md).
 
-`GSFont()` creates an empty detached in-memory font; fill its masters and glyphs
-and save a first-master UFO. It is never silently registered in FontLab.
-`GSFontMaster()` creates a detached master accepted by in-memory font storage;
-native master append explicitly refuses creation. Live font/master metadata,
-node types, anchor names and component transforms use guarded writes and one
-nested Undo group. `GSPath.reverse()` supports live and detached paths.
-`layer.selection = [...]` and `clearSelection()` cover nodes, anchors, components
-and guides in memory. Native selection supports nodes/components. Selecting an
-unsupported anchor/guide refuses; clearing or replacing supported selection
-skips those kinds, whose selection state cannot be observed or changed.
-`GSInstance.interpolatedFont` remains an explicit refusal. The optional SDK audit
-uses `GLYPHS_SDK_PATH` (SDK root or wrapper file) and skips when it is unset.
+`GSFont()` creates an empty detached in-memory font; fill its masters and glyphs and save a first-master UFO. It is never silently registered in FontLab. `GSFontMaster()` creates a detached master accepted by in-memory font storage; native master append explicitly refuses creation. Live font/master metadata, node types, anchor names and component transforms use guarded writes and one nested Undo group. `GSPath.reverse()` supports live and detached paths. `layer.selection = [...]` and `clearSelection()` cover nodes, anchors, components and guides in memory. Native selection supports nodes/components. Selecting an unsupported anchor/guide refuses; clearing or replacing supported selection skips those kinds, whose selection state cannot be observed or changed. `GSInstance.interpolatedFont` remains an explicit refusal. The optional SDK audit uses `GLYPHS_SDK_PATH` (SDK root or wrapper file) and skips when it is unset.
 
 ## Cocoa backend selection
 
@@ -130,32 +116,32 @@ Support is specific to tests, native builds and retained receipts. Native checks
 
 Glyport needs `fontlab-fontlabapp>=1.2.44` (one floor; see DEPENDENCIES.md). App owns the generic Qt and FontLab mechanics below; Glyport keeps every Cocoa, Vanilla and Glyphs policy. Native qualification of each row remains separate.
 
-| App module                 | Purpose                                                      | What stays in Glyport                                                 |
-| -------------------------- | ------------------------------------------------------------ | --------------------------------------------------------------------- |
-| `masters.background.mask` | Embedded background detection and owner lookup                | Glyphs background edits and history scope                             |
-| `contours.affine`          | Six-number affine helpers                                    | Glyphs drawing context                                                |
-| `qt.painting.editor`       | Glyph-editor painter registry, `PaintContext`                | Glyphs phases and the `before_native_layer` refusal                   |
-| `qt.menus`                 | Owned menu actions, tool windows, deferred teardown          | Glyphs menu names, NSMenuItem sync, Apply/Cancel dialog               |
-| `qt.colors`                | Shared Qt colour conversion                                  | Cocoa and Vanilla colour adapters                                     |
-| `qt.safe`                  | GC-safe widget lists; `main_window`, `MainWindowNotFound`    | `HostUnavailable` mapping, NSApp proxies                              |
-| `core.edit_guards`         | History ownership, matching Font window and queue disclosure | Prospective Glyphs owners, retained batches and retry/recovery policy |
-| `qt.dialogs`               | Owned dialog execution, message boxes, file filters          | Answer injection, Glyphs dialog values and errors                     |
-| `core.native_tabs`         | Native tab sender and activation                             | Empty-tab text, source font, capability errors                        |
-| `core.signals.callbacks`   | Nested callback suppression                                  | Cocoa/Vanilla callback policy                                         |
-| `core.signals.connections` | Exact signal/slot tracking and reverse teardown              | Callbacks and owner cleanup                                           |
-| `qt.events.key`            | Handled-key routing                                          | Foreign keys, values and callbacks                                    |
-| `qt.events.resize`         | Resize forwarding                                            | Window and view frames                                                |
-| `qt.layouts.content`       | Contents-rectangle fitting                                   | Box title, style and child relayout                                   |
-| `qt.layouts.linear`        | Required/weak linear layout equations                        | Vanilla auto-layout parsing and errors                                |
-| `qt.layouts.stack`         | Stack distribution arithmetic                                | NSStackView orientation, insets, hidden views                         |
-| `qt.images.resources`      | Image lookup, retina selection, rendering                    | NSImage/NSCursor APIs                                                 |
-| `qt.images.view`           | Image fitting and QLabel presentation                        | NSImage enums, Vanilla image policy                                   |
-| `qt.numeric`               | Integer ranges and proportional setters                      | Clamping, ticks, exact values, busy/repaint                           |
-| `qt.properties`            | Known Qt property reads                                      | Known property names                                                  |
-| `qt.choices`               | Editable-choice setup, commit once                           | Callbacks, conversion, lifetime                                       |
-| `qt.tables.items`          | Qt text/checkbox table rows                                  | Columns, binding, callbacks, quiet scopes                             |
-| `qt.tables.selection`      | Model-row and table-range selection                          | Cocoa/Vanilla bounds, bindings, dispatch                              |
-| `qt.ui_graph`              | UI node graph and serialization                              | Frame parsing and adapters                                            |
+| App module | Purpose | What stays in Glyport |
+| --- | --- | --- |
+| `masters.background.mask` | Embedded background detection and owner lookup | Glyphs background edits and history scope |
+| `contours.affine` | Six-number affine helpers | Glyphs drawing context |
+| `qt.painting.editor` | Glyph-editor painter registry, `PaintContext` | Glyphs phases and the `before_native_layer` refusal |
+| `qt.menus` | Owned menu actions, tool windows, deferred teardown | Glyphs menu names, NSMenuItem sync, Apply/Cancel dialog |
+| `qt.colors` | Shared Qt colour conversion | Cocoa and Vanilla colour adapters |
+| `qt.safe` | GC-safe widget lists; `main_window`, `MainWindowNotFound` | `HostUnavailable` mapping, NSApp proxies |
+| `core.edit_guards` | History ownership, matching Font window and queue disclosure | Prospective Glyphs owners, retained batches and retry/recovery policy |
+| `qt.dialogs` | Owned dialog execution, message boxes, file filters | Answer injection, Glyphs dialog values and errors |
+| `core.native_tabs` | Native tab sender and activation | Empty-tab text, source font, capability errors |
+| `core.signals.callbacks` | Nested callback suppression | Cocoa/Vanilla callback policy |
+| `core.signals.connections` | Exact signal/slot tracking and reverse teardown | Callbacks and owner cleanup |
+| `qt.events.key` | Handled-key routing | Foreign keys, values and callbacks |
+| `qt.events.resize` | Resize forwarding | Window and view frames |
+| `qt.layouts.content` | Contents-rectangle fitting | Box title, style and child relayout |
+| `qt.layouts.linear` | Required/weak linear layout equations | Vanilla auto-layout parsing and errors |
+| `qt.layouts.stack` | Stack distribution arithmetic | NSStackView orientation, insets, hidden views |
+| `qt.images.resources` | Image lookup, retina selection, rendering | NSImage/NSCursor APIs |
+| `qt.images.view` | Image fitting and QLabel presentation | NSImage enums, Vanilla image policy |
+| `qt.numeric` | Integer ranges and proportional setters | Clamping, ticks, exact values, busy/repaint |
+| `qt.properties` | Known Qt property reads | Known property names |
+| `qt.choices` | Editable-choice setup, commit once | Callbacks, conversion, lifetime |
+| `qt.tables.items` | Qt text/checkbox table rows | Columns, binding, callbacks, quiet scopes |
+| `qt.tables.selection` | Model-row and table-range selection | Cocoa/Vanilla bounds, bindings, dispatch |
+| `qt.ui_graph` | UI node graph and serialization | Frame parsing and adapters |
 
 ## Module map
 

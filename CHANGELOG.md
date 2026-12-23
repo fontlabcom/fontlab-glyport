@@ -4,6 +4,8 @@ this_file: CHANGELOG.md
 
 ## Unreleased
 
+- Issue 280 T52. Restored the exact bytes of `realuse/manifest.json` and six GetGo notes that v1.2.17 had reformatted; they match their recorded SHA-256 values again. README is below 200 lines and its App module table is readable by its check. The documentation test now pins the revised compatibility guide.
+
 - Issue 280 T24. Use `font.kerning[master.id].copy()` to edit and replace a master's pairs. Unchanged orphan pairs survive. Glyport names changed or new orphans and refuses stale copies before writing. Omissions delete pairs from a fresh copy. A nonempty plain dict must include all current pairs. Assigning `{}` still clears the master.
 
 - Issue 280 T06. A failed anchor replacement now restores the embedded shapes and removes the temporary mask from the glyph and Undo batch. Hint edits check font and tool availability before moving shapes. Glyport refuses a move that would rename and hide an existing layer. Offline tests cover rollback, retry, simulated Undo and the auto-layer guard.
