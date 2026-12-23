@@ -177,6 +177,39 @@ def test_edited_copy_when_assigned_to_another_master_then_its_pairs_are_complete
     }
 
 
+@pytest.mark.parametrize("copy", [False, True])
+def test_stored_zero_when_assigned_to_another_master_then_refused_by_name(state, copy):
+    backend, font = state
+    backend.kerning_data["font", "master"]["V", "A"] = 0
+    before = dict(backend.kerning_data["font", "bold"])
+    table = font.kerning["master"]
+    with pytest.raises(UnsupportedCapability, match="zero.*V A"):
+        font.kerning["bold"] = table.copy() if copy else table
+    assert backend.kerning_data["font", "bold"] == before
+
+
+def test_stored_zero_when_target_master_has_it_then_copied(state):
+    backend, font = state
+    backend.kerning_data["font", "master"]["V", "A"] = 0
+    backend.kerning_data["font", "bold"] = {("V", "A"): 0}
+    font.kerning["bold"] = font.kerning["master"]
+    assert (
+        backend.kerning_data["font", "bold"] == backend.kerning_data["font", "master"]
+    )
+
+
+def test_pair_set_to_zero_in_copy_when_assigned_to_another_master_then_erased(state):
+    backend, font = state
+    table = font.kerning["master"].copy()
+    rights = next(iter(table.values()))
+    right = next(iter(rights))
+    rights[right] = 0
+    font.kerning["bold"] = table
+    assert len(backend.kerning_data["font", "bold"]) == (
+        len(backend.kerning_data["font", "master"]) - 1
+    )
+
+
 def test_kerning_when_group_missing_in_target_master_then_nothing_written(state):
     backend, font = state
     before = dict(backend.kerning_data["font", "bold"])

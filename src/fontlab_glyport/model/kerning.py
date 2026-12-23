@@ -131,6 +131,23 @@ def _refuse_changed(master, changed):
         )
 
 
+def _refuse_stored_zeros(master, value, pairs, current):
+    """FontLab erases a pair set to zero, so a stored zero cannot be copied."""
+    zeros = [
+        f"{pair.left} {pair.right}"
+        for pair in pairs
+        if not pair.value
+        and current.get((pair.left, pair.right)) != 0
+        and value._original.get((pair.left, pair.right), (None, None, None))[2] == 0
+    ]
+    if zeros:
+        raise UnsupportedCapability(
+            f"FontLab cannot store new zero pairs on {master}: {', '.join(zeros)}. "
+            "Delete them from a .copy() of the table to copy the other pairs.",
+            capability="GSFont.kerning.zero",
+        )
+
+
 def replacement_pairs(font, master, value, current) -> tuple[KerningPair, ...]:
     if not isinstance(value, Mapping):
         raise TypeError(
@@ -187,6 +204,8 @@ def replacement_pairs(font, master, value, current) -> tuple[KerningPair, ...]:
             pairs.append(KerningPair(left, right, number))
     if not snapshot:
         _refuse_changed(master, current.keys() - {(p.left, p.right) for p in pairs})
+    elif source_master != master:
+        _refuse_stored_zeros(master, value, pairs, current)
     # Setting zero erases a FontLab pair. Preserve untouched stored zeros.
     return tuple(p for p in pairs if p.value or current.get((p.left, p.right)) == 0)
 

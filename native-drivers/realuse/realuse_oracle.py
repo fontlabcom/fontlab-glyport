@@ -73,6 +73,14 @@ def glyph_record(vfj: dict, glyph: str) -> dict | None:
 GLYPH_NOISE = frozenset({"lastModified"})
 
 
+def element_component(element: dict) -> dict | None:
+    """The element's component: FontLab writes it directly or inside ``elementData``."""
+    component = element.get("component")
+    if component is None and isinstance(element.get("elementData"), dict):
+        component = element["elementData"].get("component")
+    return component if isinstance(component, dict) else None
+
+
 def host_unlock_8512(lb: dict, la: dict, italic: bool = False) -> bool:
     """R054 fontlab/fl#8512 (FontLab 9.0.9783): after any notifyChangesApplied, the
     next save unlocks every locked component of composites on the notified master
@@ -84,7 +92,7 @@ def host_unlock_8512(lb: dict, la: dict, italic: bool = False) -> bool:
     if not any(e.get("locked") for e in elements):
         return False
     unlocked = [{k: v for k, v in e.items() if k != "locked"} for e in elements]
-    marks = {e["component"]["glyphName"] for e in elements if "component" in e}
+    marks = {c["glyphName"] for c in map(element_component, elements) if c}
     kept = [a for a in lb.get("anchors") or [] if a.get("name") not in marks]
     expected = dict(lb, elements=unlocked)
     if "anchors" in lb:
@@ -107,12 +115,12 @@ def _italic_marks_restored(elements: list, la: dict) -> dict:
         return la
     restored = []
     for index, (e, a) in enumerate(zip(elements, after)):
-        mark = index > 0 and e.get("locked") and "component" in e
+        mark = index > 0 and e.get("locked") and element_component(e)
         tb, ta = e.get("transform") or {}, a.get("transform") or {}
         rest_same = {k: v for k, v in tb.items() if k != "xOffset"} == {
             k: v for k, v in ta.items() if k != "xOffset"
         }
-        same_part = a.get("component") == e.get("component") and set(a) - {
+        same_part = element_component(a) == element_component(e) and set(a) - {
             "transform"
         } == set(e) - {"locked", "transform"}
         if mark and rest_same and same_part and tb != ta:
@@ -224,10 +232,8 @@ def anchors(layer: dict | None) -> dict[str, tuple[float, float]]:
 def components(layer: dict | None) -> list[str]:
     names = []
     for element in (layer or {}).get("elements", []):
-        component = element.get("component") or (element.get("elementData") or {}).get(
-            "component"
-        )
-        if isinstance(component, dict):
+        component = element_component(element)
+        if component is not None:
             names.append(component.get("glyphName", ""))
     return names
 
@@ -236,8 +242,8 @@ def placed(layer: dict | None) -> list[tuple[str, float, float]]:
     """Components of a layer with their offsets: (glyph name, x, y)."""
     found = []
     for element in (layer or {}).get("elements", []):
-        component = element.get("component")
-        if isinstance(component, dict):
+        component = element_component(element)
+        if component is not None:
             t = element.get("transform", {})
             found.append(
                 (

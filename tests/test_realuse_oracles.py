@@ -214,6 +214,40 @@ def test_host_unlock_8512_when_italic_master_then_mark_xoffset_change_tolerated(
     )
 
 
+def _nested(layer):
+    """The layer with every component in FontLab's ``elementData`` form."""
+    elements = []
+    for element in layer["elements"]:
+        rest = {k: v for k, v in element.items() if k != "component"}
+        elements.append({"elementData": {"component": element["component"]}, **rest})
+    return {**layer, "elements": elements}
+
+
+def test_host_unlock_8512_when_components_nested_then_same_result():
+    R = load("realuse_oracle")
+    before = _nested(_italic_composite())
+    before["anchors"] = [{"name": "acute"}, {"name": "top"}]
+    after = _unlocked(before)
+    after["anchors"] = [{"name": "top"}]
+    assert R.host_unlock_8512(before, after), "attaching anchor of a nested mark"
+    moved = _nested(_unlocked(_italic_composite(mark_offset=-12)))
+    moved["anchors"] = [{"name": "top"}]
+    assert R.host_unlock_8512(before, moved, italic=True)
+    assert not R.host_unlock_8512(before, moved)
+    moved["elements"][1]["elementData"]["component"]["glyphName"] = "grave"
+    assert not R.host_unlock_8512(before, moved, italic=True)
+
+
+@pytest.mark.parametrize(
+    "form", [lambda layer: layer, _nested], ids=["direct", "nested"]
+)
+def test_placed_when_component_in_either_form_then_name_and_offset(form):
+    R = load("realuse_oracle")
+    layer = form(_italic_composite())
+    assert R.placed(layer) == [("dotlessi", 0, 0), ("acute", -139, 0)]
+    assert R.components(layer) == ["dotlessi", "acute"]
+
+
 def test_host_unlock_8512_when_upright_master_then_mark_xoffset_change_fails():
     R = load("realuse_oracle")
     before = _italic_composite()

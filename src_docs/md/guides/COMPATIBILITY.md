@@ -585,7 +585,10 @@ pair raises `ValueError` with its keys.
 `font.kerning[bold.id] = font.kerning[regular.id]` copies the kerning of one
 master to another master of the same font. It replaces all pairs of the target.
 A `.copy()` works the same way. The target master must have the kerning groups
-that the pairs use. Glyport refuses kerning read from another font.
+that the pairs use. FontLab cannot store a new pair with the value zero, so
+Glyport names stored zero pairs that the target lacks and refuses the copy before
+writing. Delete those pairs from a `.copy()` to copy the others. Glyport refuses
+kerning read from another font.
 
 A nonempty plain dict can add or change pairs but must include every current
 pair. It has no record of which omissions were deliberate, so Glyport refuses
