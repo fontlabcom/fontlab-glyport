@@ -153,13 +153,37 @@ def test_master_copy_detects_replaced_glyph_even_when_name_and_value_match(state
     assert backend.kerning_data["font", "master"]["A", "V"] == -10
 
 
-def test_snapshot_cannot_overwrite_another_master_with_identical_pairs(state):
+@pytest.mark.parametrize("copy", [False, True])
+@pytest.mark.parametrize(
+    "bold", [{}, {("V", "A"): -55, ("A", "V"): -99}], ids=["empty", "other-pairs"]
+)
+def test_kerning_when_assigned_from_another_master_then_replaces_all(state, bold, copy):
+    backend, font = state
+    backend.kerning_data["font", "bold"] = dict(bold)
+    regular = dict(backend.kerning_data["font", "master"])
+    table = font.kerning["master"]
+    font.kerning["bold"] = table.copy() if copy else table
+    assert backend.kerning_data["font", "bold"] == regular
+    assert backend.kerning_data["font", "master"] == regular
+
+
+def test_edited_copy_when_assigned_to_another_master_then_its_pairs_are_complete(state):
     backend, font = state
     table = font.kerning["master"].copy()
     del table["glyph"]
-    with pytest.raises(UnsupportedCapability, match="master"):
-        font.kerning["bold"] = table
-    assert backend.kerning_data["font", "bold"]["A", "V"] == -10
+    font.kerning["bold"] = table
+    assert backend.kerning_data["font", "bold"] == {
+        ("@MMK_L_first", "@MMK_R_second"): -80
+    }
+
+
+def test_kerning_when_group_missing_in_target_master_then_nothing_written(state):
+    backend, font = state
+    before = dict(backend.kerning_data["font", "bold"])
+    backend.kerning_data["font", "master"]["@MMK_L_gone", "A"] = -5
+    with pytest.raises(ValueError, match="gone"):
+        font.kerning["bold"] = font.kerning["master"]
+    assert backend.kerning_data["font", "bold"] == before
 
 
 def test_snapshot_cannot_resurrect_a_removed_pair(state):
@@ -188,8 +212,9 @@ def test_snapshot_rejects_another_backend_with_matching_ids(state):
     _, other = kerning_font()
     table = font.kerning["master"].copy()
     del table["glyph"]
-    with pytest.raises(UnsupportedCapability, match="font"):
-        other.kerning["master"] = table
+    for master in ("master", "bold"):
+        with pytest.raises(UnsupportedCapability, match="another font"):
+            other.kerning[master] = table
     assert other.kerning["master"]["glyph"]["vee"] == -10
 
 

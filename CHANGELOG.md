@@ -4,6 +4,10 @@ this_file: CHANGELOG.md
 
 ## Unreleased
 
+- Issue 280 T55. `font.kerning[bold.id] = font.kerning[regular.id]`, with or without `.copy()`, works again: kerning read from another master of the same font replaces all pairs of the target. Stale copies of the same master and kerning from another font are still refused.
+
+- Issue 280 T55. The check that protects composites while a glyph is created now also sees components that FontLab stores inside `elementData`. It read only the direct form.
+
 - Issue 280 T52. Restored the exact bytes of `realuse/manifest.json` and six GetGo notes that v1.2.17 had reformatted; they match their recorded SHA-256 values again. README is below 200 lines and its App module table is readable by its check. The documentation test now pins the revised compatibility guide.
 
 - Issue 280 T24. Use `font.kerning[master.id].copy()` to edit and replace a master's pairs. Unchanged orphan pairs survive. Glyport names changed or new orphans and refuses stale copies before writing. Omissions delete pairs from a fresh copy. A nonempty plain dict must include all current pairs. Assigning `{}` still clears the master.

@@ -570,3 +570,17 @@ def test_shared_noop_membership_checks_all_masters_without_mutation(tools):
     glyph.leftKerningGroup = None
     glyph.rightKerningGroup = None
     assert tools.writes == []
+
+
+@pytest.mark.parametrize("bold", [{}, {("g2", "g3"): -17}], ids=["empty", "other"])
+def test_kerning_when_copied_to_another_native_master_then_replaces_all(
+    tools, regular, bold
+):
+    mapping, master, _ = regular
+    target = next(m.id for m in mapping._font.masters if m.id != master)
+    tools.data[110, "Bold"] = deepcopy(tools.data[110, "Regular"])
+    tools.pairs[110, "Bold"] = dict(bold)
+    source = dict(tools.pairs[110, "Regular"])
+    mapping[target] = mapping[master]
+    assert tools.pairs[110, "Bold"] == source
+    assert tools.pairs[110, "Regular"] == source

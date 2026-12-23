@@ -582,6 +582,11 @@ before writing. Read a fresh copy for the next edit. A pair whose group is
 missing can pass through unchanged or be removed. Adding or changing such a
 pair raises `ValueError` with its keys.
 
+`font.kerning[bold.id] = font.kerning[regular.id]` copies the kerning of one
+master to another master of the same font. It replaces all pairs of the target.
+A `.copy()` works the same way. The target master must have the kerning groups
+that the pairs use. Glyport refuses kerning read from another font.
+
 A nonempty plain dict can add or change pairs but must include every current
 pair. It has no record of which omissions were deliberate, so Glyport refuses
 the write and names any omitted pairs. This also applies to `dict(table)`.

@@ -145,13 +145,15 @@ def replacement_pairs(font, master, value, current) -> tuple[KerningPair, ...]:
     ids = font._glyph_ids()
     if snapshot:
         source, source_master = value._target
-        if source() is not font or source_master != master:
+        if source() is not font:
             raise UnsupportedCapability(
-                "Kerning snapshot belongs to another font or master",
+                "Kerning snapshot belongs to another font",
                 capability="GSFont.kerning.stale",
             )
-        changed = value._original.items() ^ _identities(current, ids).items()
-        _refuse_changed(master, {pair for pair, _ in changed})
+        # Another master's snapshot is plain data: its pairs replace this master's.
+        if source_master == master:
+            changed = value._original.items() ^ _identities(current, ids).items()
+            _refuse_changed(master, {pair for pair, _ in changed})
 
     glyphs = {gid: name for name, gid in ids.items()}
     groups = {g.name: g for g in backend.kerning_classes(font.id, master)}

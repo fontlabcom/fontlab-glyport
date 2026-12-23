@@ -35,6 +35,17 @@ def glyph_json(reply):
     return data
 
 
+def element_component(element):
+    """The component of an element: direct, or inside ``elementData``; else None.
+
+    ``elementData`` can also be a string that names a shared outline.
+    """
+    if "component" in element:
+        return element["component"]
+    data = element.get("elementData")
+    return data.get("component") if isinstance(data, dict) else None
+
+
 def required(data, names):
     """Locks/attaching-anchor-only changes are the tolerated host fl#8512 defect.
 
@@ -44,9 +55,9 @@ def required(data, names):
     return {
         layer["name"]: (
             [
-                (index, element["component"], element.get("transform"))
+                (index, component, element.get("transform"))
                 for index, element in enumerate(layer.get("elements", []))
-                if "component" in element
+                if (component := element_component(element)) is not None
             ],
             layer.get("advanceWidth"),
         )

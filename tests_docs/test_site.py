@@ -256,7 +256,7 @@ class SiteTests(unittest.TestCase):
         index = (ROOT / "src_docs/md/index.md").read_text()
         self.assertIn(canonical(readme), canonical(index))
         expected = {
-            "src_docs/md/guides/COMPATIBILITY.md": "5ba222de0ae7697b5dafecce4dcfd89d0d57be7273ca71eb509e1537d78e22bf",
+            "src_docs/md/guides/COMPATIBILITY.md": "fb78af405c5b93c2ffdf66f0d166b2f4169eafde9f8c23b96f29cc46276b6412",
             "src_docs/md/guides/GLYPH_INFO_MANAGER.md": "99ef44c4f0043a9be0571d4bfc1015ac85a58ed387987073905f28be88428c65",
             "src_docs/md/guides/LAYER_IDENTITIES.md": "75c9a92b4b3bb0a90b355ce82f3fa2352c24f99dc65b1588f7364673a1e5709e",
             "src_docs/md/guides/arabic-presentation.md": "8082e3c2d448e73f474f5b33b7999786ab5193d28ff7902847ba4b1988bbacba",
