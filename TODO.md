@@ -23,7 +23,7 @@ this_file: TODO.md
 - [ ] Issue 271 — Confirm any outstanding independent cohort review and required pre-push hook receipt for the integrated installer. Exercise the released installer on native macOS/Windows through the admitted lane and check each package, Script and Extension origin and completion.
 - [ ] C13-25 — Select the reviewed published App release for the declared 1.2.44 floor and prove the required APIs through actual consumers before replacing the development source.
 - [ ] C13-35 — Complete the integrator’s per-file `reports/licence-inventory.md`. Classify Unicode/CC0 data and third-party notices, then run `tests/test_issue111_distribution.py` against fresh artifacts.
-- [ ] C13-38/37 — After the licensing work, record a clean source tuple and fresh archive hashes. Refresh matching Echopy/docs where needed and verify both ordinary installed six-provider cohorts, consumers and authored examples with lawful inputs. Preserve excluded-provider boundaries. Record the reviewed release candidate and explicit owner authorization before tagging or publishing.
+- [ ] C13-38/37 — After the licensing work, record a clean source tuple and fresh archive hashes. Refresh matching Echopy/docs where needed and verify both ordinary installed six-provider cohorts, consumers and authored examples with lawful inputs. Preserve excluded-provider boundaries. Record the reviewed release candidate.
 - [ ] Issue 255 — After D43 recovery and admission, run launcher source selection, failed/live-handle refusal, cancellation and PythonQt dialogs on the released installed Fly/provider tuple with cache ownership and original-workflow checks.
 - [ ] C13-13/16/54 (paused) — Await explicit Issue 123 resumption. Enumerate outstanding 26+25 physical compound/custom/local assertions and semantic expectations for the 1,580 factory queries, reconcile D30, then run original native/version workflows before canonical promotion review.
 - [ ] Paused Issue 123/201 branches — Preserve `integrate-20261104` (cb791beb), issue-201 (25e0e0ea), `issue-201-archive-20261103` (fd9f5c12) and six `issue-123-*-2026110x` checkpoints from 77c936ae9. On explicit resumption inventory owner work and accepted source SHAs, rederive wanted metadata on current main in a fresh clone and prove recovery before retiring branches.
@@ -31,4 +31,6 @@ this_file: TODO.md
 - [ ] Repoint the native-evidence references to `WORK.md` in the compatibility guide and the `tests/test_glyphsapp_fontlab_bridge.py` docstring to the current native acceptance rows.
 - [ ] Verify 1.2.18 in live FontLab with the reviewed App and Pens. Check embedded backgrounds through transforms, Undo/Redo and reopen, and check whole-master kerning and shared components in maintained workflows.
 - [ ] Handle bare shared-element IDs in the real-use layer comparison. Verify changed layers with and without locked shared components.
-- [ ] Verify the 1.2.18 archives, Windows workflows and light-theme site output. Check publication only after the applicable owner approvals.
+- [ ] Verify the 1.2.18 CI run, GitHub release, PyPI publication and published archives.
+- [ ] Verify Windows workflows.
+- [ ] Check the light theme on the [published documentation site](https://code.fontlab.com/fontlab-glyport/).

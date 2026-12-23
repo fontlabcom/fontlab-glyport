@@ -35,4 +35,4 @@ The wheel retains runtime APIs and the test backend. The sdist includes tests, n
 
 ## Complete compatibility and provenance
 
-All nine maintained guides remain available, including the full [compatibility catalogue](guides/COMPATIBILITY.md). Historical source/native/corpus counts retain their original denominators and qualifiers. Native Qt5/arm64 Python 3.11 FontLab behavior is separate from standalone Qt6 or Python 3.13 documentation checks. No provider, private database, native driver or original plugin corpus is executed or rendered by this site build. Private Pages configuration and publication remain owner-held.
+All nine maintained guides remain available, including the full [compatibility catalogue](guides/COMPATIBILITY.md). Historical source/native/corpus counts retain their original denominators and qualifiers. Native Qt5/arm64 Python 3.11 FontLab behavior is separate from standalone Qt6 or Python 3.13 documentation checks. No provider, private database, native driver or original plugin corpus is executed or rendered by this site build.

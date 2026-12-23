@@ -16,7 +16,8 @@ passed. The site checks used the existing generated output.
 
 An isolated call reproduced an `AttributeError` in the real-use comparison of
 a changed layer with a bare shared-element ID. Fresh archives, live FontLab,
-Windows, light-theme output and publication checks remain open.
+Windows workflows, the published site’s light theme, and the 1.2.18 CI, GitHub
+release and PyPI checks remain open.
 
 ## 2026-12-23 — Issue 280 T24, whole-master kerning
 

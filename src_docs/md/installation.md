@@ -8,7 +8,7 @@ User-facing examples require `fontlab-fly>=1.3.0` alongside Glyport and its decl
 
 ## Install
 
-Open `install.vfpy` in FontLab 9 and restart after installation. The stub uses [fontlab-instamix](https://github.com/fontlabcom/fontlab-python-instamix) 1.0.13 or later for extension `com.fontlab.glyport`. If it needs to install Instamix, it uses PyPI only when no local wheel is present. An incompatible local wheel set stops installation.
+Open `install.vfpy` in FontLab 9 and restart after installation. The stub uses [fontlab-instamix](https://github.com/fontlabcom/fontlab-python-instamix) 1.0.21 or later for extension `com.fontlab.glyport`. If it needs to install Instamix, it uses PyPI only when no local wheel is present. An incompatible local wheel set stops installation.
 
 Host code targets Python 3.11 arm64; metadata permits Python 3.11+ externally. A terminal environment is not visible in FontLab.
 

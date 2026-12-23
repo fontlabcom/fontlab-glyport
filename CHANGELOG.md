@@ -23,6 +23,8 @@ this_file: CHANGELOG.md
 
 ### Data and packaging
 
+- The installer now updates Instamix to 1.0.21 or later. Instamix preserves the user’s own links and folders.
+
 - Issue 280 T52. Restored the exact bytes of `realuse/manifest.json` and six GetGo notes that v1.2.17 had reformatted; they match their recorded SHA-256 values again. README is below 200 lines and its App module table is readable by its check. The documentation test now pins the revised compatibility guide.
 
 - Restored the exact bytes of the Unicode positional joining and public script suffix data.
