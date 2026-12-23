@@ -7,6 +7,7 @@ writes to those reach the owner, ``removeLayer(view)`` does nothing, and an
 empty new view is not found again by ``getMaskLayer(False)``.
 """
 
+from copy import copy
 from types import SimpleNamespace as NS
 
 import pytest
@@ -268,6 +269,7 @@ WRITES = {
     "guide": write_guide,
     "lib": lambda b, token: b.set_lib(token, {"own": 1}),
     "mark": lambda b, token: b.set_mark(token, 120),
+    "width": lambda b, token: b.set_layer_width(token, 321),
     "metrics key": lambda b, token: b.set_layer_metrics_key(token, "left", "=O"),
 }
 
@@ -293,6 +295,7 @@ def test_background_data_goes_to_a_separate_mask_never_to_the_layer(scene, name)
         "guide": len(mask.guidelines) == 1,
         "lib": mask.lib == {"own": 1},
         "mark": mask.mark == 120,
+        "width": mask.advanceWidth == 321,
         "metrics key": mask.metricsLeft == "O",
     }
     assert [k for k, done in written.items() if done] == [name]
@@ -322,6 +325,7 @@ def test_empty_writes_leave_the_embedded_mask_in_place(scene):
     token = b.background_layer(scene.lid).id
     b.set_lib(token, {})
     b.set_layer_metrics_key(token, "left", None)
+    b.set_layer_width(token, scene.layer.advanceWidth)
     assert scene.layer.embedded and scene.layer.mask is None
     assert scene.state() == scene.before and not scene.calls
 
@@ -395,3 +399,46 @@ def test_layer_transform_leaves_the_embedded_background_in_place(scene, monkeypa
     b.transform_layer(scene.lid, (1, 0, 0, 1, 7, 0))
     assert moved == [(1, 0, 0, 1, 7, 0)]
     assert [shape.transform for shape in layer.embedded] == before
+
+
+def test_ungrouped_write_is_published_once_with_the_new_mask_layer(scene):
+    b = scene.backend
+    token = b.background_layer(scene.lid).id
+    b.set_lib(token, {"own": 1})
+    assert len(scene.calls) == 2, "one checkpoint, one change"
+    mask = scene.layer.mask
+    assert [any(x is y for y in scene.calls[1][1]) for x in (scene.layer, mask)] == [
+        True,
+        True,
+    ]
+    assert not b._changed and not b._prepared
+
+
+def test_held_background_follows_undo_and_never_becomes_the_layer(scene):
+    b, layer = scene.backend, scene.layer
+    token = b.background_layer(scene.lid).id
+
+    def held():
+        found = b._object(token)
+        assert found is not b._object(scene.lid)
+        return found
+
+    # Undo gives a new wrapper of the same layer.
+    fresh = copy(layer)
+    fresh.embedded = list(layer.embedded)
+    scene.glyph.layers[scene.glyph.layers.index(layer)] = fresh
+    layer.isValid = False
+    scene.marker += 1
+    assert isinstance(held(), View) and held().ownerLayer is fresh
+    assert b._object(scene.lid) is fresh
+    # A write makes a separate mask; Undo removes it, Redo brings it back.
+    b.set_lib(token, {"own": 1})
+    made = held()
+    assert made is fresh.mask
+    scene.glyph.removeLayer(made)  # the marker returns to the last value read
+    fresh.embedded = list(scene.shapes)
+    assert isinstance(held(), View) and held().ownerLayer is fresh
+    fresh.embedded = []
+    scene.glyph.addLayer(made, False)
+    scene.marker += 1
+    assert held() is made and made.lib == {"own": 1}

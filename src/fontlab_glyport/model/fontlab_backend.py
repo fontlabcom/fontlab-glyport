@@ -304,6 +304,7 @@ class FontLabBackend(OutlineOperations):
         self._selection_flags = {}
         self._metric_sources = {}
         self._history_markers = {}
+        self._moved_backgrounds = {}  # glyph token -> tokens moved to mask layers
         self._history_aliases = {}
         self._history_slots = {}
         self._reading_slots = None
@@ -724,7 +725,11 @@ class FontLabBackend(OutlineOperations):
             history = getattr(glyph, "currentHistoryState", None)
             marker = history() if history else None
             previous = self._history_markers.setdefault(glyph_id, marker)
-            if previous == marker and not force:
+            if (
+                previous == marker
+                and not force
+                and not self._moved_background_gone(glyph_id)
+            ):
                 return
             self._reconciling = True
             try:
@@ -757,6 +762,24 @@ class FontLabBackend(OutlineOperations):
                 self._reconciling = False
         finally:
             self._validating = False
+
+    def _moved_background_gone(self, glyph_id):
+        """True after Undo removed a mask layer that ``_own_background`` made.
+
+        Undo can return to the marker of the last reading, so the marker does not
+        show it. FontLab keeps the removed layer valid: writes to it would be lost.
+        """
+        made = [
+            layer
+            for token in self._moved_backgrounds.get(glyph_id, ())
+            if (layer := self._objects.get(token)) is not None
+            and not isinstance(layer, _PendingLayer)
+            and not masks.is_view(layer)
+        ]
+        if not made:
+            return False
+        present = {layer.id for layer in self._objects[glyph_id].layers}
+        return any(layer.id not in present for layer in made)
 
     def _recover_moved_handle(self, token):
         """On an orphan only, inspect other already-modeled glyph histories.
@@ -2390,11 +2413,14 @@ class FontLabBackend(OutlineOperations):
             view.addShapes(shapes)
             raise
         self._objects[layer_id] = made
+        self._moved_backgrounds.setdefault(self._parents[layer_id], set()).add(layer_id)
         # The glyph's checkpoint has no such layer. One of its own would keep the
         # new layer in the font after Undo (seen live on 9.2.9835).
         self._prepared["layer", made.id] = made
         self._pending_layer_updates.add(layer_id)
-        self._touch(("layer", foreground), ("layer", made), ("glyph", glyph))
+        # Record only: the caller's write publishes both as one Undo step.
+        for kind, item in (("layer", foreground), ("layer", made), ("glyph", glyph)):
+            self._changed[kind, item.id] = item
         return made
 
     def _lib_owner(self, id, create=False):
@@ -2995,6 +3021,10 @@ class FontLabBackend(OutlineOperations):
 
     def set_layer_width(self, layer_id: str, width: float) -> None:
         layer = self._writable_layer(layer_id)
+        if masks.is_view(layer):  # it shows the width of its layer
+            if layer.advanceWidth == width:
+                return
+            layer = self._own_background(layer_id)
         self._prepare_layer(layer_id)
         layer.advanceWidth = width
         self._touch_layer(layer_id)
