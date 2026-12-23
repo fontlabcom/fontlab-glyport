@@ -279,6 +279,8 @@ def test_background_data_goes_to_a_separate_mask_never_to_the_layer(scene, name)
     b.begin_undo("Write")
     WRITES[name](b, token)
     b.end_undo()
+    assert len(scene.calls) == 2, "no checkpoint that already has the new layer"
+    assert len(scene.calls[0][1]) == 2
     assert scene.state() == scene.before
     mask = scene.layer.getMaskLayer(False)
     assert mask is b._object(token) and mask.name == "mask.Regular"

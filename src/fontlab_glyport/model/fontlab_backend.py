@@ -2390,6 +2390,9 @@ class FontLabBackend(OutlineOperations):
             view.addShapes(shapes)
             raise
         self._objects[layer_id] = made
+        # The glyph's checkpoint has no such layer. One of its own would keep the
+        # new layer in the font after Undo (seen live on 9.2.9835).
+        self._prepared["layer", made.id] = made
         self._pending_layer_updates.add(layer_id)
         self._touch(("layer", foreground), ("layer", made), ("glyph", glyph))
         return made
