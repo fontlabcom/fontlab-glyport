@@ -93,10 +93,12 @@ def tools(native, monkeypatch):  # noqa: F811
             ]
         elif name == "delete_all_kerning_pairs":
             pairs[index] = {}
-        elif name == "set_kerning_pair":
-            pairs[index][arguments["left"], arguments["right"]] = arguments["value"]
-        elif name == "delete_kerning_pair":
-            del pairs[index][arguments["left"], arguments["right"]]
+        elif name in {"set_kerning_pair", "delete_kerning_pair"}:
+            pair = arguments["left"], arguments["right"]
+            if name == "set_kerning_pair" and arguments["value"] != 0:
+                pairs[index][pair] = arguments["value"]
+            else:
+                pairs[index].pop(pair, None)
         if name.endswith("kerning_class") and package.packageLib.get(SHARED_CLASSES):
             for master in package.masters:
                 native.data[font_id, master] = deepcopy(native.data[index])
@@ -252,14 +254,85 @@ def test_foreign_stale_glyph_master_and_unregistered_font_refuse_before_tools(to
     assert tools.writes == []
 
 
-def test_nonempty_master_replacement_writes_resolved_names_and_native_class_keys(
-    tools, monkeypatch
-):
+@pytest.fixture
+def regular(tools, monkeypatch):
     backend, font = tools.backend, tools.fonts[0]
     glyphs = tuple(backend.glyph_info(g.id) for g in tools.glyphs[0])
     monkeypatch.setattr(backend, "glyphs", lambda font_id: glyphs)
-    mapping = font.kerning
-    master = font.masters[0].id
+    return font.kerning, font.masters[0].id, glyphs
+
+
+def test_master_edit_preserves_orphans_until_deliberately_omitted(tools, regular):
+    mapping, master, glyphs = regular
+    pairs = tools.pairs[110, "Regular"]
+    pairs["@goneLeft", "g1"] = -15
+    pairs["g0", "@goneRight"] = -20
+    before = pairs.copy()
+    original = mapping[master]
+    edited = original.copy()
+    edited[glyphs[0].id][glyphs[1].id] = -23
+    assert original[glyphs[0].id][glyphs[1].id] == -10
+    mapping[master] = edited
+    assert pairs == before | {("g0", "g1"): -23}
+    assert len(tools.writes) == 1
+
+    edited = mapping[master].copy()
+    del edited["@MMK_L_goneLeft"]
+    mapping[master] = edited
+    assert ("@goneLeft", "g1") not in pairs
+    assert pairs["g0", "@goneRight"] == -20
+    mapping[master] = {}
+    assert tools.pairs[110, "Regular"] == {}
+
+
+@pytest.mark.parametrize("existing", [True, False])
+def test_orphan_change_or_addition_names_group_before_writes(tools, regular, existing):
+    mapping, master, glyphs = regular
+    if existing:
+        tools.pairs[110, "Regular"]["g0", "@gone"] = -20
+    edited = mapping[master].copy()
+    edited[glyphs[0].id][glyphs[1].id] = -23
+    edited[glyphs[0].id]["@MMK_R_gone"] = -35
+    with pytest.raises(ValueError, match="gone"):
+        mapping[master] = edited
+    assert tools.writes == []
+
+
+def test_stale_master_names_new_pair_even_without_history_change(tools, regular):
+    mapping, master, glyphs = regular
+    tools.glyphs[0][1].leftKerningGroup = None  # warm the writer cache
+    tools.writes.clear()
+    edited = mapping[master].copy()
+    edited[glyphs[0].id][glyphs[1].id] = -23
+    tools.pairs[110, "Regular"]["g2", "g3"] = -17
+    with pytest.raises(UnsupportedCapability, match="g2.*g3"):
+        mapping[master] = edited
+    assert tools.writes == []
+    assert tools.pairs[110, "Regular"]["g2", "g3"] == -17
+    fresh = mapping[master].copy()
+    del fresh[glyphs[2].id]
+    mapping[master] = fresh
+    assert ("g2", "g3") not in tools.pairs[110, "Regular"]
+    assert tools.pairs[110, "Regular"]["g0", "g1"] == -10
+
+
+def test_zero_erases_pair_and_fresh_edit_can_add_it_back(tools, regular):
+    mapping, master, glyphs = regular
+    left, right = glyphs[0].id, glyphs[1].id
+    edited = mapping[master].copy()
+    edited[left][right] = 0
+    mapping[master] = edited
+    assert ("g0", "g1") not in tools.pairs[110, "Regular"]
+    edited = mapping[master].copy()
+    edited[left] = {right: -10}
+    mapping[master] = edited
+    assert tools.pairs[110, "Regular"]["g0", "g1"] == -10
+
+
+def test_nonempty_master_replacement_writes_resolved_names_and_native_class_keys(
+    tools, regular
+):
+    mapping, master, glyphs = regular
     other = deepcopy(tools.pairs[110, "Bold"])
     mapping[master] = {
         glyphs[0].id: {glyphs[1].id: -24},
@@ -315,17 +388,21 @@ def test_opentype_name_collision_is_refused_before_native_tools(tools):
 
 
 def test_pair_api_write_invalidates_replacement_cache_even_without_package_history(
-    tools, monkeypatch
+    tools, regular, monkeypatch
 ):
-    backend, font = tools.backend, tools.fonts[0]
+    mapping, master, glyphs = regular
     monkeypatch.setattr(tools.packages[0], "currentHistoryState", lambda: 0)
-    glyphs = tuple(backend.glyph_info(g.id) for g in tools.glyphs[0])
-    monkeypatch.setattr(backend, "glyphs", lambda font_id: glyphs)
     tools.glyphs[0][1].leftKerningGroup = None  # warm the writer cache
-    master = font.masters[0].id
-    original = font.kerning[master]
-    font.setKerningForPair(master, "g0", "g1", -77)
-    font.kerning[master] = original
+    original = mapping[master]
+    tools.fonts[0].setKerningForPair(master, "g0", "g1", -77)
+    tools.writes.clear()
+    with pytest.raises(UnsupportedCapability, match="g0.*g1"):
+        mapping[master] = original
+    assert tools.writes == []
+    assert tools.pairs[110, "Regular"]["g0", "g1"] == -77
+    edited = mapping[master].copy()
+    edited[glyphs[0].id][glyphs[1].id] = -10
+    mapping[master] = edited
     assert tools.pairs[110, "Regular"]["g0", "g1"] == -10
 
 
@@ -462,7 +539,10 @@ def test_shared_pair_only_replacement_preserves_divergent_metadata_and_class_cac
     del tools.api.set_kerning_class
     del tools.api.delete_kerning_class
     master, bold = font.masters
-    font.kerning[master.id] = {glyphs[0].id: {glyphs[1].id: -27}}
+    edited = font.kerning[master.id].copy()
+    del edited["@MMK_L_10_Regular_first"]
+    edited[glyphs[0].id][glyphs[1].id] = -27
+    font.kerning[master.id] = edited
     assert tools.pairs[110, "Regular"] == {("g0", "g1"): -27}
     font.kerning[master.id] = {}
     assert tools.pairs[110, "Regular"] == {}

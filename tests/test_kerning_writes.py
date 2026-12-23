@@ -19,6 +19,10 @@ from fontlab_glyport.model.fake_backend import FakeBackend
 
 @pytest.fixture
 def state():
+    return kerning_font()
+
+
+def kerning_font():
     backend = FakeBackend()
     backend.fonts["font"] = replace(
         backend.fonts["font"],
@@ -99,7 +103,6 @@ def test_master_mapping_replacement_resolves_glyph_ids_and_classes_and_is_live(s
     mapping["master"] = {"glyph": {"vee": -23.5}, "@MMK_L_first": {"@MMK_R_second": 0}}
     assert backend.kerning_data["font", "master"] == {
         ("A", "V"): -23.5,
-        ("@MMK_L_first", "@MMK_R_second"): 0,
     }
     assert backend.kerning_data["font", "bold"] == other_master
     assert mapping["master"]["glyph"]["vee"] == -23.5
@@ -111,6 +114,83 @@ def test_master_mapping_replacement_resolves_glyph_ids_and_classes_and_is_live(s
         del mapping["master"]["glyph"]["vee"]
     with pytest.raises(UnsupportedCapability):
         del mapping["master"]
+
+
+def test_plain_dict_can_replace_complete_table_but_cannot_drop_an_unseen_pair(state):
+    backend, font = state
+    pairs = backend.kerning_data["font", "master"]
+    pairs["@MMK_L_gone", "V"] = -42
+    table = {k: dict(v) for k, v in font.kerning["master"].items()}
+    table["glyph"]["vee"] = -30
+    font.kerning["master"] = table
+    pairs = backend.kerning_data["font", "master"]
+    assert pairs["@MMK_L_gone", "V"] == -42 and pairs["A", "V"] == -30
+    del table["@MMK_L_gone"]
+    with pytest.raises(UnsupportedCapability, match="gone.*V"):
+        font.kerning["master"] = table
+    assert backend.kerning_data["font", "master"] == pairs
+
+
+def test_plain_dict_cannot_delete_later_pair_by_omission(state):
+    backend, font = state
+    table = {k: dict(v) for k, v in font.kerning["master"].items()}
+    font.setKerningForPair("master", "V", "A", -40)
+    with pytest.raises(UnsupportedCapability, match="V.*A"):
+        font.kerning["master"] = table
+    assert backend.kerning_data["font", "master"]["V", "A"] == -40
+
+
+def test_master_copy_detects_replaced_glyph_even_when_name_and_value_match(state):
+    backend, font = state
+    edited = font.kerning["master"].copy()
+    del edited["glyph"]
+    backend.glyph_lists["font"] = (
+        GlyphInfo("new-id", "A", ()),
+        GlyphInfo("vee", "V", ()),
+    )
+    with pytest.raises(UnsupportedCapability, match="A.*V"):
+        font.kerning["master"] = edited
+    assert backend.kerning_data["font", "master"]["A", "V"] == -10
+
+
+def test_snapshot_cannot_overwrite_another_master_with_identical_pairs(state):
+    backend, font = state
+    table = font.kerning["master"].copy()
+    del table["glyph"]
+    with pytest.raises(UnsupportedCapability, match="master"):
+        font.kerning["bold"] = table
+    assert backend.kerning_data["font", "bold"]["A", "V"] == -10
+
+
+def test_snapshot_cannot_resurrect_a_removed_pair(state):
+    backend, font = state
+    table = font.kerning["master"].copy()
+    font.removeKerningForPair("master", "A", "V")
+    with pytest.raises(UnsupportedCapability, match="A.*V"):
+        font.kerning["master"] = table
+    assert ("A", "V") not in backend.kerning_data["font", "master"]
+
+
+def test_cleared_snapshot_checks_for_new_pairs_but_empty_dict_always_clears(state):
+    backend, font = state
+    table = font.kerning["master"].copy()
+    table.clear()
+    font.setKerningForPair("master", "V", "A", -40)
+    with pytest.raises(UnsupportedCapability, match="V.*A"):
+        font.kerning["master"] = table
+    assert backend.kerning_data["font", "master"]["V", "A"] == -40
+    font.kerning["master"] = {}
+    assert backend.kerning_data["font", "master"] == {}
+
+
+def test_snapshot_rejects_another_backend_with_matching_ids(state):
+    _, font = state
+    _, other = kerning_font()
+    table = font.kerning["master"].copy()
+    del table["glyph"]
+    with pytest.raises(UnsupportedCapability, match="font"):
+        other.kerning["master"] = table
+    assert other.kerning["master"]["glyph"]["vee"] == -10
 
 
 @pytest.mark.parametrize("value", [3, False, [], {}, " ", "@bad", " x", "x\x00"])

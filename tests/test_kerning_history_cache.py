@@ -74,7 +74,10 @@ def test_pair_replacement_after_undo_and_redo_rereads_actual_values(tools, monke
     monkeypatch.setattr(backend, "glyphs", lambda font_id: glyphs)
     master = font.masters[0].id
     requested = {glyphs[0].id: {glyphs[1].id: -27}}
-    font.kerning[master] = requested
+    edited = font.kerning[master].copy()
+    del edited["@MMK_L_10_Regular_first"]
+    edited.update(requested)
+    font.kerning[master] = edited
     package.kerningContainer().history = 2
     font.kerning[master] = requested  # cache post state
     other = deepcopy(tools.pairs[110, "Bold"])
@@ -235,7 +238,10 @@ def test_noncurrent_master_pair_undo_then_switch_back_refreshes_pair_plan(
     monkeypatch.setattr(backend, "glyphs", lambda font_id: glyphs)
     master = font.masters[1].id
     wanted = {glyphs[0].id: {glyphs[1].id: -27}}
-    font.kerning[master] = wanted
+    edited = font.kerning[master].copy()
+    del edited["@MMK_L_10_Bold_first"]
+    edited.update(wanted)
+    font.kerning[master] = edited
     for history in package.kerning_histories.values():
         history.history = 2
     font.kerning[master] = wanted  # current Regular marker remains 2 throughout

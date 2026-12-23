@@ -4,6 +4,8 @@ this_file: CHANGELOG.md
 
 ## Unreleased
 
+- Issue 280 T24. Use `font.kerning[master.id].copy()` to edit and replace a master's pairs. Unchanged orphan pairs survive. Glyport names changed or new orphans and refuses stale copies before writing. Omissions delete pairs from a fresh copy. A nonempty plain dict must include all current pairs. Assigning `{}` still clears the master.
+
 - Issue 280 T06. A failed anchor replacement now restores the embedded shapes and removes the temporary mask from the glyph and Undo batch. Hint edits check font and tool availability before moving shapes. Glyport refuses a move that would rename and hide an existing layer. Offline tests cover rollback, retry, simulated Undo and the auto-layer guard.
 
 - Issue 280. Glyport supports backgrounds that FontLab 9.2 stores inside their layer. Clearing, copying and rolling back a background preserve the foreground. Anchors, guides, hints, user data, colour and metrics keys written to such a background first move it to a mask layer of its own. Requires `fontlab-fontlabapp>=1.2.44` for `masters/background/mask.py`.

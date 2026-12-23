@@ -2,6 +2,30 @@
 this_file: WORK.md
 ---
 
+## 2026-12-23 — Issue 280 T24, whole-master kerning
+
+On `8368730` a complete plain dict failed on an unchanged missing group,
+while an older dict silently deleted a later pair. The first focused run
+had 10 failures, including the missing editable copy API. The tool fake now
+erases a pair on zero and ignores deletion of an absent pair.
+
+Edit `font.kerning[master.id].copy()` and assign it back. The copy records
+the source font and master, glyph IDs, native names and values. The writer
+uses the checked pairs even if FontLab's history marker did not advance.
+A fresh copy can omit known pairs, including orphans. A nonempty plain dict
+must account for every existing pair. An explicit `{}` clears the master.
+Independent review reproduced and then verified fixes for a stale cleared
+copy and reused IDs in another model.
+
+All 135 focused tests passed. Coverage was 98% each for `kerning.py` and
+`fontlab_kerning.py`. Ruff reported the same two findings in
+`test_issue106_round16.py` before and after. The arm64 Python 3.11 README
+command ran in scratch copies of Glyport, App and Pens because the Pens
+build writes a generated version file. The changed source, tests and guide
+matched the worktree byte for byte. The full suite went from 7,496 to 7,508
+passes with the same 30 failing test IDs and 10 skips in both runs. No
+native FontLab or AnekLatin check ran.
+
 ## 2026-12-23 — Issue 280 T06, Glyport round 1
 
 Seven of the 30 embedded-mask tests failed on `02af67f`. They reproduced a

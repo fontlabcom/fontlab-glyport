@@ -2,7 +2,13 @@
 """FontLab tool-backed kerning writes; native tools own their Undo history."""
 
 from ..errors import UnsupportedCapability
-from .kerning import available_group_name, group_name, membership_plan, references
+from .kerning import (
+    KerningReplacement,
+    available_group_name,
+    group_name,
+    membership_plan,
+    references,
+)
 
 CAPABILITY = "GSGlyph.kerningGroups"
 SHARED_CLASSES = "com.fontlab.kerningClassesInMainMaster"
@@ -135,7 +141,10 @@ def replace_pairs(backend, font_id, master_id, pairs):
     backend._tool_font(font_id, capability)
     master = backend._kerning_master(font_id, master_id)
     state = snapshot(backend, font_id)
-    old = {(p.left, p.right): p.value for p in state["pairs"][master_id]}
+    if isinstance(pairs, KerningReplacement):
+        old, pairs = pairs.current, tuple(pairs)
+    else:
+        old = {(p.left, p.right): p.value for p in state["pairs"][master_id]}
     new = {(p.left, p.right): p.value for p in pairs}
     operations = []
     if old and not new:

@@ -564,13 +564,32 @@ model. `font.features` and `font.featurePrefixes` remain read-only snapshots
 and `font.instances` (name, axes, exports) are read-only snapshots; coordinates come
 from `axis.valueWeight(location)`. Unregistered owned packages expose no axes.
 
-`font.kerning` is a live `{masterId: {left: {right: value}}}` mapping. Assign
-`font.kerning[master.id] = pairs` to replace a master's pairs, or `{}` to clear
-them; empty masters are omitted from reads. Pair keys are glyph ids or
-`@MMK_L_<class>`/`@MMK_R_<class>`. Nested mappings are read-only snapshots;
-assign the whole master mapping or use `setKerningForPair`/`removeKerningForPair`
-to edit. `kerningForPair` returns `None` for a missing explicit pair. Kerning is
-LTR only.
+`font.kerning` is a live LTR mapping of masters to left and right keys.
+Empty masters are absent. Pair keys are glyph IDs or `@MMK_L_<class>` and
+`@MMK_R_<class>`. Nested reads are read-only. To replace a master's table,
+edit a copy and assign it back.
+
+```python
+table = font.kerning[master.id].copy()
+table[font.glyphs["A"].id][font.glyphs["V"].id] = -60
+font.kerning[master.id] = table
+```
+
+Deleting a pair from the copy removes it on assignment. Each copy remembers
+the original master, pair identities and values. If a pair appeared, changed
+or disappeared since the read, Glyport names it and refuses the replacement
+before writing. Read a fresh copy for the next edit. A pair whose group is
+missing can pass through unchanged or be removed. Adding or changing such a
+pair raises `ValueError` with its keys.
+
+A nonempty plain dict can add or change pairs but must include every current
+pair. It has no record of which omissions were deliberate, so Glyport refuses
+the write and names any omitted pairs. This also applies to `dict(table)`.
+Assigning `{}` explicitly clears the entire master, including missing-group
+pairs. A copy emptied with `table.clear()` still checks for intervening edits.
+Setting a pair to zero in a replacement erases it in FontLab.
+For individual edits use `setKerningForPair` or `removeKerningForPair`.
+`kerningForPair` returns `None` for a missing explicit pair.
 
 `glyph.rightKerningGroup`/`leftKerningGroup` read the currently selected master's
 FontLab class used on the pair's left (VFJ "1st") or right side, respectively.

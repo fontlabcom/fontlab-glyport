@@ -4,6 +4,7 @@
 from collections.abc import Mapping, MutableMapping
 from dataclasses import replace
 from math import isfinite
+from weakref import ref
 
 from ..errors import UnsupportedCapability
 from .backend import KerningClassInfo, KerningPair, ModelBackend
@@ -87,15 +88,72 @@ def membership_plan(
     return tuple(result)
 
 
-def replacement_pairs(font, master: str, value: object) -> tuple[KerningPair, ...]:
+class KerningSnapshot(dict):
+    """Editable master rows with independent evidence of the original read."""
+
+    def __init__(self, rows, target, original):
+        super().__init__(rows)
+        self._target = target
+        self._original = original
+
+    def copy(self):
+        rows = {left: dict(rights) for left, rights in self.items()}
+        return KerningSnapshot(rows, self._target, self._original)
+
+
+class KerningReplacement(tuple):
+    """Keep the checked pairs with the backend's usual tuple of desired pairs."""
+
+    def __new__(cls, pairs, current):
+        result = super().__new__(cls, pairs)
+        result.current = current
+        return result
+
+
+def _pair_values(pairs: tuple[KerningPair, ...]) -> dict[tuple[str, str], float]:
+    return {(p.left, p.right): p.value for p in pairs}
+
+
+def _identities(pairs, ids):
+    return {
+        (left, right): (ids.get(left, left), ids.get(right, right), number)
+        for (left, right), number in pairs.items()
+    }
+
+
+def _refuse_changed(master, changed):
+    if changed:
+        names = ", ".join(f"{left} {right}" for left, right in sorted(changed))
+        raise UnsupportedCapability(
+            f"Kerning on {master} changed or was omitted: {names}. "
+            "Read font.kerning[master].copy() again and edit that copy.",
+            capability="GSFont.kerning.stale",
+        )
+
+
+def replacement_pairs(font, master, value, current) -> tuple[KerningPair, ...]:
     if not isinstance(value, Mapping):
         raise TypeError(
             "Master kerning must be a mapping of left keys to right-key mappings"
         )
-    if not value:
+    if isinstance(value, ReadOnlyKerning):
+        value = value._values
+    snapshot = isinstance(value, KerningSnapshot)
+    if not snapshot and not value:
         return ()
     backend = font._model._backend
-    glyphs = {g.id: g.name for g in font._glyph_data()}
+    ids = font._glyph_ids()
+    if snapshot:
+        source, source_master = value._target
+        if source() is not font or source_master != master:
+            raise UnsupportedCapability(
+                "Kerning snapshot belongs to another font or master",
+                capability="GSFont.kerning.stale",
+            )
+        changed = value._original.items() ^ _identities(current, ids).items()
+        _refuse_changed(master, {pair for pair, _ in changed})
+
+    glyphs = {gid: name for name, gid in ids.items()}
     groups = {g.name: g for g in backend.kerning_classes(font.id, master)}
 
     def key_name(key, side):
@@ -103,26 +161,32 @@ def replacement_pairs(font, master: str, value: object) -> tuple[KerningPair, ..
             raise TypeError("Kerning keys must be nonempty glyph ids or class keys")
         if key.startswith(PREFIX[side]):
             group = groups.get(key[len(PREFIX[side]) :])
-            if group is not None and getattr(group, side):
-                return key
-        elif key in glyphs:
-            return glyphs[key]
+            return key, group is None or not getattr(group, side)
+        if key in glyphs:
+            return glyphs[key], False
         raise ValueError(f"Unknown or wrong-side kerning key: {key!r}")
 
     pairs = []
     for left, rights in value.items():
-        left = key_name(left, "left")
+        left, missing_left = key_name(left, "left")
         if not isinstance(rights, Mapping):
             raise TypeError("Each left kerning key needs a mapping")
         for right, number in rights.items():
-            right = key_name(right, "right")
+            right, missing_right = key_name(right, "right")
             if isinstance(number, bool) or not isinstance(number, (int, float)):
                 raise TypeError("Kerning values must be finite numbers")
             number = float(number)
             if not isfinite(number):
                 raise ValueError("Kerning values must be finite numbers")
+            if (missing_left or missing_right) and current.get((left, right)) != number:
+                raise ValueError(
+                    f"Cannot add or change orphan kerning pair: {left} {right}"
+                )
             pairs.append(KerningPair(left, right, number))
-    return tuple(pairs)
+    if not snapshot:
+        _refuse_changed(master, current.keys() - {(p.left, p.right) for p in pairs})
+    # Setting zero erases a FontLab pair. Preserve untouched stored zeros.
+    return tuple(p for p in pairs if p.value or current.get((p.left, p.right)) == 0)
 
 
 class ReadOnlyKerning(Mapping):
@@ -134,6 +198,9 @@ class ReadOnlyKerning(Mapping):
     def __getitem__(self, key):
         value = self._values[key]
         return ReadOnlyKerning(value) if isinstance(value, dict) else value
+
+    def copy(self):
+        return self._values.copy()
 
     def __iter__(self):
         return iter(self._values)
@@ -163,13 +230,14 @@ class KerningMapping(MutableMapping):
         ids = font._glyph_ids()
         result = {}
         for master in font._data().masters:
-            for pair in font._model._backend.kerning(font.id, master.id):
-                left, right = (
-                    ids.get(pair.left, pair.left),
-                    ids.get(pair.right, pair.right),
-                )
-                result.setdefault(master.id, {}).setdefault(left, {})[right] = (
-                    pair.value
+            pairs = font._model._backend.kerning(font.id, master.id)
+            if pairs:
+                original = _identities(_pair_values(pairs), ids)
+                rows = {}
+                for left, right, number in original.values():
+                    rows.setdefault(left, {})[right] = number
+                result[master.id] = KerningSnapshot(
+                    rows, (ref(font), master.id), original
                 )
         return result
 
@@ -179,8 +247,11 @@ class KerningMapping(MutableMapping):
     def __setitem__(self, key, value):
         font = self._font
         key = master_id(font, key)
-        pairs = replacement_pairs(font, key, value)
-        font._model._backend.replace_kerning(font.id, key, pairs)
+        backend = font._model._backend
+        # Plan deletions from this checked read, even when history markers stay fixed.
+        current = _pair_values(backend.kerning(font.id, key))
+        pairs = replacement_pairs(font, key, value, current)
+        backend.replace_kerning(font.id, key, KerningReplacement(pairs, current))
 
     def __delitem__(self, key):
         raise UnsupportedCapability(
