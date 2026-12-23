@@ -2,6 +2,22 @@
 this_file: WORK.md
 ---
 
+## 2026-12-23 — 1.2.18 documentation
+
+Reconciled the release notes and checked the documented requirements against
+the branch. The prior arm64 Python 3.11 record has 30 passing embedded-mask tests
+and 135 passing kerning tests. Its kerning-round full suite had 7,508 passes,
+30 failures and 10 skips. Later commits restored the data and fixture bytes and
+corrected the README contract. The retained records do not show a fresh full
+run at branch HEAD.
+
+Seven focused source documentation checks and seven site contract checks
+passed. The site checks used the existing generated output.
+
+An isolated call reproduced an `AttributeError` in the real-use comparison of
+a changed layer with a bare shared-element ID. Fresh archives, live FontLab,
+Windows, light-theme output and publication checks remain open.
+
 ## 2026-12-23 — Issue 280 T24, whole-master kerning
 
 On `8368730` a complete plain dict failed on an unchanged missing group,
@@ -56,8 +72,8 @@ accounts for 230 failures and all 16 setup errors. Adding Fly to the Python 3.14
 run of those seven files left only two archive checks failing. The remaining
 30 failures cover positional-name hashes (17), script-suffix hashes (9), README
 length and table parsing (2), and the manifest and GetGo fixture hashes (2).
-These remain open. Live FontLab history and published App availability were
-outside this offline check.
+Those failures were open at this checkpoint. Live FontLab history and
+published App availability were outside this offline check.
 
 ## 2026-11-24 — Release and planning checks
 

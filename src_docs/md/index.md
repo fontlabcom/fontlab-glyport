@@ -8,13 +8,13 @@ Run supported Glyphs scripts and plugins in FontLab with the `fontlab_glyport` P
 
 ## Install
 
-Open `install.vfpy` in FontLab 9 and restart; it runs [fontlab-instamix](https://github.com/fontlabcom/fontlab-python-instamix) (fetched from PyPI if missing) for extension `com.fontlab.glyport`.
+Open `install.vfpy` in FontLab 9 and restart after installation. The stub uses [fontlab-instamix](https://github.com/fontlabcom/fontlab-python-instamix) 1.0.13 or later for extension `com.fontlab.glyport`. If it needs to install Instamix, it uses PyPI only when no local wheel is present. An incompatible local wheel set stops installation.
 
 Host code targets Python 3.11 arm64; metadata permits Python 3.11+ externally. A terminal environment is not visible in FontLab.
 
-Install the Glyport distribution and its matching reviewed App wheel with uv into the selected interpreter. Editable installation into FontLab is owner-managed.
+For a terminal install, use uv to install Glyport with the reviewed App and Pens wheels in the selected interpreter. Editable installation into FontLab is owner-managed.
 
-Do not change FontLab's live environment without the owner's instruction; choose that interpreter explicitly. Installation includes `fissix>=24.4.24` `glyphslib>=6.16.1` and `fontlab-fontlabapp>=1.2.44`. Supply the genuine reviewed App release alongside Glyport. This does not imply registry availability or native acceptance. See DEPENDENCIES.md. GlyphData supplies named-glyph categories; imports and data loading stay lazy. A sys.path launcher does not install dependencies. Glyport never installs packages automatically. Optional extras, retained for existing installers:
+Do not change FontLab's live environment without the owner's instruction; choose that interpreter explicitly. Glyport requires `fissix>=24.4.24`, `glyphslib>=6.16.1`, `fontlab-fontlabapp>=1.2.44` and `fontlab-python-pens>=1.0.0`. Use genuine reviewed App and Pens distributions. GlyphData supplies named-glyph categories; imports and data loading stay lazy. A sys.path launcher does not install dependencies. Glyport never installs packages automatically. Optional extras, retained for existing installers:
 
 | Extra       | Purpose                                                                                                      |
 | ----------- | ------------------------------------------------------------------------------------------------------------ |
@@ -22,14 +22,14 @@ Do not change FontLab's live environment without the owner's instruction; choose
 | `geometry`  | Public fontTools for exact bounds; FontLab's bundled private fontTools can also supply supported operations. |
 | `boolean`   | skia-pathops for detached-layer overlap removal.                                                             |
 | `glyphdata` | Legacy installer name; retains the same glyphsLib minimum as the base package.                               |
-| `native`    | Host-side `verify --native` driver; requires the workspace's fontlab-remopy wheel, which is not on PyPI.     |
+| `native`    | External driver for `glyport verify --native`. Supply the workspace’s `fontlab-remopy>=0.2` wheel.     |
 | `test`      | pytest and fontTools for source tests.                                                                       |
 
-See [DEPENDENCIES.md](https://github.com/fontlabcom/fontlab-glyport/blob/1f978bebc144754a369da0c684000479823c9276/DEPENDENCIES.md) for environment boundaries. Remopy runs externally.
+See [DEPENDENCIES.md](https://github.com/fontlabcom/fontlab-glyport/blob/main/DEPENDENCIES.md) for environment boundaries. Remopy runs externally.
 
 ## Ordinary Glyphs imports
 
-Direct public imports expose the same 111 facade exports. Importing the package is lazy; first access builds one FontLab GUI-thread session (`glyphs4`). If using both entry points, call `activate()` first to share its exact objects; activation after an independent public binding is refused until `gp.GlyphsApp.unbind()` releases it. `dir(gp.GlyphsApp)` lists exports without binding a host. Through Fly, use `from fly import gp; gp.GlyphsApp.Glyphs`.
+Direct public imports and activation expose the same Glyphs API. Importing the package is lazy; first access builds one FontLab GUI-thread session (`glyphs4`). If using both entry points, call `activate()` first to share its exact objects; activation after an independent public binding is refused until `gp.GlyphsApp.unbind()` releases it. `dir(gp.GlyphsApp)` lists exports without binding a host. Through Fly, use `from fly import gp; gp.GlyphsApp.Glyphs`.
 
 ```python
 from fly.gp.GlyphsApp import Glyphs, GSPath, GSNode
@@ -46,7 +46,7 @@ finally:
 
 Outside FontLab, call `import fly.gp.GlyphsApp as gs; gs.use_backend(backend, profile="glyphs4")` before accessing exports (tests use `FakeBackend` from `fontlab_glyport.model.fake_backend`). Otherwise access raises `HostUnavailable`. Binding cannot replace a live session. Offline plugin exports are base classes; install via `install_plugin()` to supply their environment. `gs.unbind()` closes and forgets an independent default session/backend; activation handles retain their own cleanup.
 
-Live layers also support `removeOverlap(checkSelection=False)` (existing `boolean` extra), `getPen()`, `getPointPen()`, `draw(pen)` and `drawPoints(pointPen)`. The pens use existing public/private fontTools; use `with layer.getPen() as pen:` or call `pen.doneDrawing()` to finish one Undo step spanning its contours. `font.save(path=None, formatVersion=None, makeCopy=False)` saves its native document by font ID to `.vfj`/`.vfc`; an unsaved font needs a path. Copies retain the original filepath; non-None `formatVersion` is refused. `font.close()` refuses unsaved edits unless `ignoreChanges=True` is explicit. Finish pending Undo groups first. FakeBackend saves first-master UFOs. See [public API contracts and limits](guides/COMPATIBILITY.md#issue-205--direct-public-api-and-live-outlines), including separate native verification requirements.
+Live layers also support `removeOverlap(checkSelection=False)` (existing `boolean` extra), `getPen()`, `getPointPen()`, `draw(pen)` and `drawPoints(pointPen)`. The layer pens use `fontlab_pens`. Use `with layer.getPen() as pen:` or call `pen.doneDrawing()` to finish one Undo step spanning its contours. `font.save(path=None, formatVersion=None, makeCopy=False)` saves its native document by font ID to `.vfj`/`.vfc`; an unsaved font needs a path. Copies retain the original filepath; non-None `formatVersion` is refused. `font.close()` refuses unsaved edits unless `ignoreChanges=True` is explicit. Finish pending Undo groups first. FakeBackend saves first-master UFOs. See [public API contracts and limits](guides/COMPATIBILITY.md), including separate native verification requirements.
 
 On FontLab's GUI thread, put activation after any `from __future__` statements:
 
@@ -102,9 +102,9 @@ assessment = inspect_source("OriginalScript.py")
 print(assessment.required_capabilities)
 ```
 
-The `glyport inspect` CLI accepts a source path and an optional JSON report path.
+Use `glyport inspect OriginalScript.py --json report.json` to write a JSON report. Use `--profile` to select `glyphs2`, `glyphs3` or `glyphs4`. The default is `auto`.
 
-The CLI refuses to overwrite an existing report. `adapt_source` preserves original bytes and writes Python 2 transformations/source maps to an owned cache. It is source adaptation with explicit semantic limits. `run_script(path, ...)` and `install_plugin(bundle, ...)` return owned handles with context, receipt and close/unload methods. Execution scopes restore owned imports and output routes; they are cooperative scopes, not security sandboxes. The [compatibility guide](guides/COMPATIBILITY.md) describes model operations, receipts, callbacks, Vanilla controls, NIB/XIB loading and plugin protocols. [Native drivers](https://github.com/fontlabcom/fontlab-glyport/blob/1f978bebc144754a369da0c684000479823c9276/native-drivers/README.md) document owned-fixture verification.
+The CLI refuses to overwrite an existing report. `adapt_source` preserves original bytes and writes Python 2 transformations/source maps to an owned cache. It is source adaptation with explicit semantic limits. `run_script(path, ...)` and `install_plugin(bundle, ...)` return owned handles with a context, a receipt and `close()`. Plugin handles also provide `unload()`. Execution scopes restore owned imports and output routes; they are cooperative scopes, not security sandboxes. The [compatibility guide](guides/COMPATIBILITY.md) describes model operations, receipts, callbacks, Vanilla controls, NIB/XIB loading and plugin protocols. [Native drivers](https://github.com/fontlabcom/fontlab-glyport/blob/main/native-drivers/README.md) document owned-fixture verification.
 
 ## Compatibility limits and evidence
 
@@ -157,21 +157,21 @@ General UI belongs in `fontlabapp`; fontParts/UFO code belongs in Fontport. Glyp
 
 ## Development
 
-Tests run outside FontLab and include doubles. Native acceptance separately requires owned fonts/widgets and saved/reopened artifacts. `uv.lock` refers to a removed local registry; `test.sh` follows that lock. Use explicit sources.
+Tests run outside FontLab and include doubles. Native acceptance separately requires owned fonts/widgets and saved/reopened artifacts. `test.sh` uses project resolution with sibling App and Pens checkouts. Use the explicit-source recipe below to select the reviewed providers and Fly source.
 
-Set `FONTLAB_SCRATCH` to a writable external-drive folder first. The recipe creates TMP/cache directories there. Use a separate cache for this dependency set; if App metadata is stale, select a fresh cache. The arm64 CPython 3.11 interpreter must be installed. Reviewed App and Fly sources must be at `../fontlab-fontlabapp` and `../fontlab-fly`. Network is needed for uncached dependencies. Clear every inherited `SETUPTOOLS_SCM_PRETEND_VERSION*` variable using the loop in DEPENDENCIES.md. Both packages install editable externally with normal resolution of genuine Git versions. FontLab's live environment is not changed.
+Set `FONTLAB_SCRATCH` to a writable external-drive folder first. The recipe creates TMP/cache directories there. Use a separate cache for this dependency set; if App metadata is stale, select a fresh cache. The arm64 CPython 3.11 interpreter must be installed. Use reviewed sources at `../fontlab-fontlabapp`, `../fontlab-python-pens` and `../fontlab-fly`. Network is needed for uncached dependencies. Clear every inherited `SETUPTOOLS_SCM_PRETEND_VERSION*` variable using the loop in DEPENDENCIES.md. uv installs Glyport, App and Pens as editables in the external test environment and uses their genuine Git versions. FontLab's live environment is not changed.
 
 ```bash
 : "${FONTLAB_SCRATCH:?Set FONTLAB_SCRATCH to a writable external-drive folder}"
 export TMPDIR="$FONTLAB_SCRATCH/tmp" UV_CACHE_DIR="$FONTLAB_SCRATCH/glyport-cache"
 mkdir -p "$TMPDIR" "$UV_CACHE_DIR" || exit 1
-PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONPATH="src:../fontlab-fly/src" uv run --no-config --python cpython-3.11-macos-aarch64-none --no-project --with pytest --with fonttools --with fissix --with glyphslib --with-editable ../fontlab-fontlabapp --with-editable . python -B -m pytest -q -p no:cacheprovider
+PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONPATH="src:../fontlab-fly/src" uv run --no-config --python cpython-3.11-macos-aarch64-none --no-project --with pytest --with fonttools --with fissix --with glyphslib --with-editable ../fontlab-fontlabapp --with-editable ../fontlab-python-pens --with-editable . python -B -m pytest -q -p no:cacheprovider
 ```
 
-Docs checks:
+Source documentation and distribution checks:
 
 ```bash
-PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONPATH="src:../fontlab-fly/src" uv run --no-config --python cpython-3.11-macos-aarch64-none --no-project --with pytest --with fonttools --with fissix --with glyphslib --with-editable ../fontlab-fontlabapp --with-editable . python -B -m pytest -q -p no:cacheprovider tests/test_*docs.py tests/test_*distribution.py
+PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONPATH="src:../fontlab-fly/src" uv run --no-config --python cpython-3.11-macos-aarch64-none --no-project --with pytest --with fonttools --with fissix --with glyphslib --with-editable ../fontlab-fontlabapp --with-editable ../fontlab-python-pens --with-editable . python -B -m pytest -q -p no:cacheprovider tests/test_*docs.py tests/test_*distribution.py
 ```
 
 Lint requires Ruff on PATH:
@@ -180,8 +180,8 @@ Lint requires Ruff on PATH:
 ruff check --no-cache --output-format concise src tests native-drivers
 ```
 
-The cold-import child uses `python -I`; a PYTHONPATH entry alone cannot supply App. Without GLYPORT_DISTRIBUTION_DIR, three archive checks skip. For archive checks, first build one fresh wheel and sdist in an external directory with uv's build command; set GLYPORT_DISTRIBUTION_DIR to that directory and repeat the docs checks. Do not reuse archives after changing source or packaged documentation. Ruff currently reports 26 findings; fixes remain open.
+The cold-import child uses `python -I`, so App and Pens must be installed in its interpreter. Four archive checks skip unless `GLYPORT_DISTRIBUTION_DIR` is set. Set it to an empty external directory, run `uv build --out-dir "$GLYPORT_DISTRIBUTION_DIR"` to build one fresh wheel and sdist, then export the variable and repeat the source documentation and distribution checks. Rebuild the archives after changing source or packaged documentation.
 
-The wheel retains runtime APIs and the test backend. The sdist includes tests, native drivers, licenses and the compatibility guide. No original plugin corpus ships. Glyport is Apache-2.0; NOTICE records bundled data and upstream licences. Selected `glyphs2` execution supplies isolated Python 2 builtin aliases (xrange/unichr/unicode/basestring/long). Parseable legacy dictionary attribute loads use a runtime fallback that preserves existing custom/native methods; other profiles are unchanged. Use `run_script(..., profile="glyphs2")`; compiling adapted text alone does not install execution builtins.
+The wheel retains runtime APIs and the test backend. The sdist includes tests, native drivers, licenses and the compatibility guide. No original plugin corpus ships. Glyport code uses Apache-2.0. Bundled Unicode and CC0 data retain their terms. See NOTICE. Selected `glyphs2` execution supplies isolated Python 2 builtin aliases (xrange/unichr/unicode/basestring/long). Parseable legacy dictionary attribute loads use a runtime fallback that preserves existing custom/native methods; other profiles are unchanged. Use `run_script(..., profile="glyphs2")`; compiling adapted text alone does not install execution builtins.
 
-[Scripts demos](https://github.com/fontlabcom/fontlab-glyport/blob/768e0f8ddb345b310664cee415157060337772a1/Scripts/README.md) use detached sample data, with host-free `build_report()` results and optional FontLab report windows through Fly/App. No open font is required.
+[Scripts demos](https://github.com/fontlabcom/fontlab-glyport/blob/main/Scripts/README.md) use detached sample data, with host-free `build_report()` results and optional FontLab report windows through Fly/App. No open font is required.

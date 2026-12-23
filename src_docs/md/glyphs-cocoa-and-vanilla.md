@@ -8,7 +8,7 @@ User-facing examples require `fontlab-fly>=1.3.0` alongside Glyport and its decl
 
 ## Ordinary Glyphs imports
 
-Direct public imports expose the same 111 facade exports. Importing the package is lazy; first access builds one FontLab GUI-thread session (`glyphs4`). If using both entry points, call `activate()` first to share its exact objects; activation after an independent public binding is refused until `gp.GlyphsApp.unbind()` releases it. `dir(gp.GlyphsApp)` lists exports without binding a host. Through Fly, use `from fly import gp; gp.GlyphsApp.Glyphs`.
+Direct public imports and activation expose the same Glyphs API. Importing the package is lazy; first access builds one FontLab GUI-thread session (`glyphs4`). If using both entry points, call `activate()` first to share its exact objects; activation after an independent public binding is refused until `gp.GlyphsApp.unbind()` releases it. `dir(gp.GlyphsApp)` lists exports without binding a host. Through Fly, use `from fly import gp; gp.GlyphsApp.Glyphs`.
 
 ```python
 from fly.gp.GlyphsApp import Glyphs, GSPath, GSNode
@@ -25,7 +25,7 @@ finally:
 
 Outside FontLab, call `import fly.gp.GlyphsApp as gs; gs.use_backend(backend, profile="glyphs4")` before accessing exports (tests use `FakeBackend` from `fontlab_glyport.model.fake_backend`). Otherwise access raises `HostUnavailable`. Binding cannot replace a live session. Offline plugin exports are base classes; install via `install_plugin()` to supply their environment. `gs.unbind()` closes and forgets an independent default session/backend; activation handles retain their own cleanup.
 
-Live layers also support `removeOverlap(checkSelection=False)` (existing `boolean` extra), `getPen()`, `getPointPen()`, `draw(pen)` and `drawPoints(pointPen)`. The pens use existing public/private fontTools; use `with layer.getPen() as pen:` or call `pen.doneDrawing()` to finish one Undo step spanning its contours. `font.save(path=None, formatVersion=None, makeCopy=False)` saves its native document by font ID to `.vfj`/`.vfc`; an unsaved font needs a path. Copies retain the original filepath; non-None `formatVersion` is refused. `font.close()` refuses unsaved edits unless `ignoreChanges=True` is explicit. Finish pending Undo groups first. FakeBackend saves first-master UFOs. See [public API contracts and limits](guides/COMPATIBILITY.md#issue-205--direct-public-api-and-live-outlines), including separate native verification requirements.
+Live layers also support `removeOverlap(checkSelection=False)` (existing `boolean` extra), `getPen()`, `getPointPen()`, `draw(pen)` and `drawPoints(pointPen)`. The layer pens use `fontlab_pens`. Use `with layer.getPen() as pen:` or call `pen.doneDrawing()` to finish one Undo step spanning its contours. `font.save(path=None, formatVersion=None, makeCopy=False)` saves its native document by font ID to `.vfj`/`.vfc`; an unsaved font needs a path. Copies retain the original filepath; non-None `formatVersion` is refused. `font.close()` refuses unsaved edits unless `ignoreChanges=True` is explicit. Finish pending Undo groups first. FakeBackend saves first-master UFOs. See [public API contracts and limits](guides/COMPATIBILITY.md), including separate native verification requirements.
 
 On FontLab's GUI thread, put activation after any `from __future__` statements:
 
@@ -81,9 +81,9 @@ assessment = inspect_source("OriginalScript.py")
 print(assessment.required_capabilities)
 ```
 
-The `glyport inspect` CLI accepts a source path and an optional JSON report path.
+Use `glyport inspect OriginalScript.py --json report.json` to write a JSON report. Use `--profile` to select `glyphs2`, `glyphs3` or `glyphs4`. The default is `auto`.
 
-The CLI refuses to overwrite an existing report. `adapt_source` preserves original bytes and writes Python 2 transformations/source maps to an owned cache. It is source adaptation with explicit semantic limits. `run_script(path, ...)` and `install_plugin(bundle, ...)` return owned handles with context, receipt and close/unload methods. Execution scopes restore owned imports and output routes; they are cooperative scopes, not security sandboxes. The [compatibility guide](guides/COMPATIBILITY.md) describes model operations, receipts, callbacks, Vanilla controls, NIB/XIB loading and plugin protocols. [Native drivers](https://github.com/fontlabcom/fontlab-glyport/blob/1f978bebc144754a369da0c684000479823c9276/native-drivers/README.md) document owned-fixture verification.
+The CLI refuses to overwrite an existing report. `adapt_source` preserves original bytes and writes Python 2 transformations/source maps to an owned cache. It is source adaptation with explicit semantic limits. `run_script(path, ...)` and `install_plugin(bundle, ...)` return owned handles with a context, a receipt and `close()`. Plugin handles also provide `unload()`. Execution scopes restore owned imports and output routes; they are cooperative scopes, not security sandboxes. The [compatibility guide](guides/COMPATIBILITY.md) describes model operations, receipts, callbacks, Vanilla controls, NIB/XIB loading and plugin protocols. [Native drivers](https://github.com/fontlabcom/fontlab-glyport/blob/main/native-drivers/README.md) document owned-fixture verification.
 
 ## Compatibility limits and evidence
 

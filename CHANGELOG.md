@@ -2,19 +2,33 @@
 this_file: CHANGELOG.md
 ---
 
-## Unreleased
+## 1.2.18 — 2026-12-23
+
+### Kerning and components
 
 - Issue 280 T55. `font.kerning[bold.id] = font.kerning[regular.id]`, with or without `.copy()`, works again: kerning read from another master of the same font replaces all pairs of the target. Stale copies of the same master and kerning from another font are still refused. A stored zero pair that the target lacks is refused by name, because FontLab erases pairs that are set to zero. This also holds when a glyph was renamed after the copy.
 
 - Issue 280 T55. The check that protects composites while a glyph is created now also sees components that FontLab stores inside `elementData`. It read only the direct form. The real-use result checks read both forms too and resolve shared parts across the font. References to shared elements or element data are resolved within the glyph; Glyport refuses one that it cannot resolve instead of treating it as no component.
 
-- Issue 280 T52. Restored the exact bytes of `realuse/manifest.json` and six GetGo notes that v1.2.17 had reformatted; they match their recorded SHA-256 values again. README is below 200 lines and its App module table is readable by its check. The documentation test now pins the revised compatibility guide.
-
 - Issue 280 T24. Use `font.kerning[master.id].copy()` to edit and replace a master's pairs. Unchanged orphan pairs survive. Glyport names changed or new orphans and refuses stale copies before writing. Omissions delete pairs from a fresh copy. A nonempty plain dict must include all current pairs. Assigning `{}` still clears the master.
+
+### Embedded backgrounds
 
 - Issue 280 T06. A failed anchor replacement now restores the embedded shapes and removes the temporary mask from the glyph and Undo batch. Hint edits check font and tool availability before moving shapes. Glyport refuses a move that would rename and hide an existing layer. Offline tests cover rollback, retry, simulated Undo and the auto-layer guard.
 
 - Issue 280. Glyport supports backgrounds that FontLab 9.2 stores inside their layer. Clearing, copying and rolling back a background preserve the foreground. Anchors, guides, hints, user data, colour and metrics keys written to such a background first move it to a mask layer of its own. Requires `fontlab-fontlabapp>=1.2.44` for `masters/background/mask.py`.
+
+- Kept embedded background shapes in place during foreground transforms.
+- Made the move to a separate mask part of one Undo step. Undo removed the new mask, and a retained background object followed the restored background. Background width stayed separate from foreground width.
+
+### Data and packaging
+
+- Issue 280 T52. Restored the exact bytes of `realuse/manifest.json` and six GetGo notes that v1.2.17 had reformatted; they match their recorded SHA-256 values again. README is below 200 lines and its App module table is readable by its check. The documentation test now pins the revised compatibility guide.
+
+- Restored the exact bytes of the Unicode positional joining and public script suffix data.
+- Confirmed that package metadata declared Apache-2.0 for project code and retained the Unicode and CC0 terms and required notices. The per-file licence inventory and fresh archive checks remained open.
+
+## Entries already present in v1.2.17
 
 - The documentation uses fly-january 0.4.0 or later (remote theme assets) and keeps MaterialX assets local.
 

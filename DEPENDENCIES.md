@@ -12,14 +12,13 @@ elements. `GSLayer.draw`/`getPen` and `correctPathDirection` take
 `PointToSegmentPen`, `SegmentToPointPen`, `ReverseContourPointPen`, `AreaPen`
 and `PointInsidePen` from it, so they no longer need fontTools. Other geometry
 (`bezierTools`, bounds, segment area) still uses the fontTools resolver. The
-package is unpublished: `[tool.uv.sources]` resolves the sibling checkout,
-unpinned because its untagged hatch-vcs version is a dev release.
+project requires `fontlab-python-pens>=1.0.0`. The workspace uses the sibling
+source declared in `[tool.uv.sources]`.
 
-Issue 205 adds no dependency. Public import stays host-free. Pens, winding and
-extrema reuse the existing public/private fontTools resolver; live overlap
-removal reuses the existing optional `boolean` extra (`skia-pathops`). The base
-gate skips its boolean-success case when that extra is absent; a second focused
-run with `--with skia-pathops` verifies the actual combined contour and bounds.
+Public import stays host-free. Live overlap removal uses the optional `boolean`
+extra (`skia-pathops`). The base gate skips the overlap-success case when the
+extra is absent. A focused run with `--with skia-pathops` checks the combined
+contour and bounds.
 
 # Dependencies
 
@@ -30,8 +29,8 @@ User-facing Scripts, launchers, authored native-driver payloads and current exam
 The workspace `.metaswarm/repos.sh` Glyport recipe requires arm64 Python 3.11,
 pytest, pytest-cov, fontTools, fissix and glyphsLib, plus editable Glyport and
 reviewed sibling `fontlab-fontlabapp` and `fontlab-python-pens` sources. Migration
-tests read App's sibling alias oracle; an installed App alone does not supply
-that source path. Use a fresh run-owned `TMPDIR` and writable uv cache. Incomplete
+tests use App's alias data from the sibling checkout or the installed App.
+Use a fresh run-owned `TMPDIR` and writable uv cache. Incomplete
 shared runtime-cache entries intentionally fail integrity checks: preserve the
 old cache and select fresh temporary storage, without deleting or repairing it.
 Set `QT_QPA_PLATFORM=offscreen`; standalone Qt does not qualify FontLab PythonQt.
@@ -130,9 +129,9 @@ Controller owns real FontLab acceptance using an isolated scratch environment.
 ## App dependency: fontlab-fontlabapp
 
 `pyproject.toml` `[tool.uv.sources]` resolves App as an editable install of the
-sibling checkout `../fontlab-fontlabapp`, and `uv.lock` records that path. The
-lock therefore works only inside the fontlab-scripting workspace (or a tree
-with that sibling); a standalone clone must install a built App wheel instead.
+sibling checkout `../fontlab-fontlabapp`. Both project sources and `uv.lock`
+point to the sibling App and Pens checkouts. For a standalone install, supply
+the reviewed App and Pens wheels.
 
 Glyport requires `fontlab-fontlabapp>=1.2.44`. This one floor covers every
 shared App module that Glyport imports; README.md "Shared App mechanics" lists
@@ -152,29 +151,28 @@ text. Both ship in the wheel and sdist.
 
 ## Lock and test commands
 
-`uv.lock` is not refreshed. It resolves App from a removed local registry
-under `.local/`, and a refreshed lock would point at another local path, so a
-relock needs the owner's agreement. Explicit `--no-project` source checks and
-ordinary artifact installation are the development routes; `sh test.sh` and frozen
-sync do not establish the current closure. From this checkout, with reviewed App
-source beside it, clear every inherited version fabrication:
+The development lock points to editable sibling App and Pens sources. Relocking
+requires the owner's agreement. Use the explicit `--no-project` source checks
+for the reviewed provider tuple and test ordinary artifact installation separately.
+From this checkout, with reviewed App, Pens and Fly sources beside it, clear
+every inherited version fabrication:
 
 ```bash
 for scm_name in $(env | sed -n 's/^\(SETUPTOOLS_SCM_PRETEND_VERSION[^=]*\)=.*/\1/p'); do
   unset "$scm_name"
 done
-PYTHONPATH=src uv run --no-config --python cpython-3.11-macos-aarch64-none --no-project \
+PYTHONPATH="src:../fontlab-fly/src" uv run --no-config --python cpython-3.11-macos-aarch64-none --no-project \
   --with pytest --with fonttools --with fissix --with glyphslib \
-  --with-editable ../fontlab-fontlabapp --with-editable . python -m pytest -q
+  --with-editable ../fontlab-fontlabapp --with-editable ../fontlab-python-pens --with-editable . python -m pytest -q
 ```
 
-Both packages are installed in uv's external test environment, so normal dependency
-resolution enforces the App floor. `PYTHONPATH=src` also reaches test subprocesses.
+uv installs Glyport, App and Pens in its external test environment and enforces
+the declared dependency floors. Select Fly via `PYTHONPATH`.
 For an ordinary install into a disposable external Python 3.11 arm64 environment,
-provide the reviewed App and Glyport wheels together:
+provide the reviewed App, Pens and Glyport wheels together:
 
 ```bash
-uv pip install --no-config --python "$CHECK_ENV/bin/python" "$APP_WHEEL" "$GLYPORT_WHEEL"
+uv pip install --no-config --python "$CHECK_ENV/bin/python" "$APP_WHEEL" "$PENS_WHEEL" "$GLYPORT_WHEEL"
 ```
 
 Set those paths to the external environment and reviewed artifacts. Do not bypass
@@ -184,7 +182,7 @@ Use the writable external TMP/cache described in README.
 The explicit `--no-config` routes ignore local/user uv configuration, including
 legacy project overrides; normal dependency metadata still governs resolution.
 
-## Shared Qt-list conversion — unreleased prerequisite
+## Shared Qt-list conversion
 
 Glyport’s `ui.qtsafe` also uses the shared App dependency.
 App supplies stdlib-only `fontlabapp.qt.safe.qt_list`;
@@ -268,4 +266,4 @@ Cafe and Gurmukhi retain their upstream Apache license and copyright metadata.
 
 ## Documentation build
 
-The separate Python 3.13 docs environment uses the 33 hash-locked packages in `src_docs/requirements.txt`, including fly-january 0.4.0 or later (remote theme assets), ProperDocs 1.6.7, MkDocs 1.6.1, MaterialX 10.1.8 and PyMdown 11.0.1. The `fly` and `search` plugins supply FontLab chrome and local English search. Host and ordinary artifact checks explicitly select arm64 CPython 3.11 and assert the actual architecture.
+The separate Python 3.13 docs environment uses the 33 hash-locked packages in `src_docs/requirements.txt`, including fly-january 0.4.0 (remote theme assets), ProperDocs 1.6.7, MkDocs 1.6.1, MaterialX 10.1.8 and PyMdown 11.0.1. The `fly` and `search` plugins supply FontLab chrome and local English search. Host and ordinary artifact checks explicitly select arm64 CPython 3.11 and assert the actual architecture.

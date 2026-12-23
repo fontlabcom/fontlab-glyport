@@ -14,11 +14,9 @@ Record deferred checks and known limits plainly. Do not call untested native, in
 
 Choose the next substantial useful feature or shared fix and carry its affected providers and consumers together. Timebox supporting investigation; once focused checks establish a usable increment, continue functionality work. Queue detailed testing for a later pass with its concrete remaining checks instead of letting test infrastructure displace product delivery.
 
-## Current scope — 2026-11-05
+## Current scope — 2026-12-23
 
-Issue 230 documentation reconciliation is current. Issue 123 remains paused. The qualified Issue 207 isolated candidate is separate from canonical source, installed artifacts, native acceptance and publication. Reconcile that candidate with later work before integration. Issue 210 specifies future architecture; Issue 211 retains unfinished follow-up checks. Retained dated receipts describe their original source and acceptance surface only.
-
-Canonical source inspected for this proposal: `45dabb4ee3d3`. This is a dated source observation, not an installed or native acceptance claim.
+The 1.2.18 documentation is prepared from the release branch. Issue 123 remains paused. The qualified Issue 207 isolated candidate is separate from canonical source, installed artifacts, native acceptance and publication. Reconcile that candidate with later work before integration. Issue 210 specifies future architecture; Issue 211 retains unfinished follow-up checks. Retained dated receipts describe their original source and acceptance surface only.
 
 Reconcile the qualified Issue 207 candidate with the current runtime and its real consumer scenarios; preserve original provenance and public compatibility requirements.
 
@@ -26,9 +24,9 @@ Qualify actual native objects, wrapper versions, resources, panels, complete-fon
 
 ## Organization and checks
 
-`src/` owns the compatibility runtime; `tests/` contains owned offline contracts; `realuse/` and `native-drivers/` retain full consumer drivers; `src_docs/md/guides/` states public compatibility limits.
+`src/` owns the compatibility runtime; `tests/` contains owned offline contracts; `realuse/` holds consumer fixtures and result checks, and `native-drivers/` holds the host drivers. Site sources live in `src_docs/md/` and the compatibility guides in `src_docs/md/guides/`.
 
-Use the explicit-source arm64 Python 3.11 recipe in README Development with pytest, fontTools, fissix, glyphsLib and matching App. Do not blindly use `test.sh`: its lock still refers to a removed registry.
+Use the explicit-source arm64 Python 3.11 recipe below with the reviewed App, Pens and Fly sources.
 
 # Glyport rules
 
@@ -57,20 +55,20 @@ Bridge supported Glyphs.app scripts, plugins and Cocoa/Vanilla APIs to FontLab.
 ## Checks
 
 Prerequisites: arm64 CPython 3.11 installed, the reviewed App checkout at
-`../fontlab-fontlabapp` and Fly >=1.3.0 source at `../fontlab-fly`, uv and Ruff on PATH, and network for uncached packages.
+`../fontlab-fontlabapp` (1.2.44 or later), Pens at `../fontlab-python-pens` (1.0.0 or later), Fly at `../fontlab-fly` (1.3.0 or later), uv and Ruff on PATH, and network for uncached packages.
 Use README.md's `FONTLAB_SCRATCH` setup to create writable TMP/cache folders on
-your chosen external drive. Select a fresh cache if App metadata is stale. uv installs both packages editable only in its external test environment.
+your chosen external drive. Select a fresh cache if App metadata is stale. uv installs Glyport, App and Pens as editables only in its external test environment and uses Fly via `PYTHONPATH`.
 Clear all inherited `SETUPTOOLS_SCM_PRETEND_VERSION*` variables first, using the
-loop in DEPENDENCIES.md; real Git versions must satisfy the App floor.
+loop in DEPENDENCIES.md. Actual Git versions must satisfy the App and Pens floors.
 
 ```bash
-PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONPATH="src:../fontlab-fly/src" uv run --no-config --python cpython-3.11-macos-aarch64-none --no-project --with pytest --with fonttools --with fissix --with glyphslib --with-editable ../fontlab-fontlabapp --with-editable . python -B -m pytest -q -p no:cacheprovider
+PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONPATH="src:../fontlab-fly/src" uv run --no-config --python cpython-3.11-macos-aarch64-none --no-project --with pytest --with fonttools --with fissix --with glyphslib --with-editable ../fontlab-fontlabapp --with-editable ../fontlab-python-pens --with-editable . python -B -m pytest -q -p no:cacheprovider
 ```
 
-Docs checks:
+Source documentation and distribution checks:
 
 ```bash
-PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONPATH="src:../fontlab-fly/src" uv run --no-config --python cpython-3.11-macos-aarch64-none --no-project --with pytest --with fonttools --with fissix --with glyphslib --with-editable ../fontlab-fontlabapp --with-editable . python -B -m pytest -q -p no:cacheprovider tests/test_*docs.py tests/test_*distribution.py
+PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONPATH="src:../fontlab-fly/src" uv run --no-config --python cpython-3.11-macos-aarch64-none --no-project --with pytest --with fonttools --with fissix --with glyphslib --with-editable ../fontlab-fontlabapp --with-editable ../fontlab-python-pens --with-editable . python -B -m pytest -q -p no:cacheprovider tests/test_*docs.py tests/test_*distribution.py
 ```
 
 Lint requires Ruff on PATH:
@@ -79,10 +77,9 @@ Lint requires Ruff on PATH:
 ruff check --no-cache --output-format concise src tests native-drivers
 ```
 
-The cold-import child uses `-I`; App must be installed in the test interpreter.
-`test.sh` uses the stale registry in uv.lock; use the explicit sources above.
-Archive checks need GLYPORT_DISTRIBUTION_DIR with one fresh wheel and sdist.
-Without it, three archive checks skip. Ruff has 26 existing findings.
+The cold-import child uses `-I`, so App and Pens must be installed in the test interpreter.
+`test.sh` uses project resolution with sibling App and Pens sources. Use the explicit sources above to select the reviewed providers and Fly source.
+Four archive checks require `GLYPORT_DISTRIBUTION_DIR` with one fresh wheel and sdist.
 
 ## Applicable host landmines
 
@@ -141,7 +138,7 @@ installing into its user folder or publishing a site.
 
 ## Source/build-only documentation
 
-Authored public guides live in `src_docs/md/guides`; five core pages provide website navigation. Use the hash-locked Python 3.13 environment in `src_docs/requirements.txt`. Build the fly-january 0.4.0 or later (remote theme assets) site with FontLab chrome using `sh src_docs/build.sh` and run `python -m unittest discover -s tests_docs -v`. Generated `docs` is immutable output. The every-main workflow verifies source/output lineage, a shared source epoch and complete tracked plus ignored/untracked parity. All twelve private P/L holds remain; no Pages grant, helper or request belongs here. Preserve native/owner-install gates.
+Authored public guides live in `src_docs/md/guides`; five core pages provide website navigation. Use the hash-locked Python 3.13 environment in `src_docs/requirements.txt`. Build the site with the locked fly-january 0.4.0 (remote theme assets) and FontLab chrome using `sh src_docs/build.sh` and run `python -m unittest discover -s tests_docs -v`. Generated `docs` is immutable output. The every-main workflow verifies source/output lineage, a shared source epoch and complete tracked plus ignored/untracked parity. All twelve private P/L holds remain; no Pages grant, helper or request belongs here. Preserve native/owner-install gates.
 
 ## Owner workflow — 2026-11-10
 
