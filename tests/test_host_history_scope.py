@@ -348,7 +348,7 @@ def test_pending_queue_is_disclosed_without_blocking_or_clearing(scene, capsys):
     s.backend.set_layer_width(s.lid, 600)
     assert s.layer.advanceWidth == 600
     assert reads == ["read"], "Read the queue once at the forward batch boundary"
-    assert "queued updates" in capsys.readouterr().out and len(s.calls) == 2
+    assert "modification dates" in capsys.readouterr().out and len(s.calls) == 2
 
 
 @pytest.fixture
