@@ -4,6 +4,8 @@ this_file: CHANGELOG.md
 
 ## Unreleased
 
+- Issue 280: backgrounds that FontLab 9.2 stores inside their layer. Clearing, copying and rolling back a background no longer touch the layer it belongs to. Anchors, guides, hints, user data, colour and metrics keys written to such a background first move it to a mask layer of its own. Needs the fontlab-fontlabapp release that has `masters/background/mask.py` (after 1.2.43).
+
 - The documentation uses fly-january 0.4.0 or later (remote theme assets) and keeps MaterialX assets local.
 
 - The site requires fly-january 0.3.0 or later and locks 0.3.0 for reproducible builds.

@@ -5,15 +5,21 @@ from collections.abc import Iterable
 from threading import current_thread, main_thread
 from typing import Any
 
+from fontlabapp.masters.background.mask import is_view, owner
+
 from ..errors import StaleNativeObject
 
 
 def _entry_token(backend: Any, kind: str, obj: Any) -> str:
-    """Find an already registered native identity, never guess its glyph owner."""
+    """Find an already registered native identity, never guess its glyph owner.
+
+    The view of an embedded mask has the id of its foreground, which stands for both.
+    """
+    obj = owner(obj)
     candidates = [
         (token, backend._objects.get(token))
         for token, key in tuple(backend._object_keys.items())
-        if key[1] == kind
+        if key[1] == kind and not is_view(backend._objects.get(token))
     ]
     tokens = [token for token, value in candidates if value is obj]
     if not tokens:

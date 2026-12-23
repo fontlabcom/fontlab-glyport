@@ -14,6 +14,8 @@ from contextlib import contextmanager
 from dataclasses import dataclass, replace
 from itertools import count
 
+import fontlabapp.masters.background.mask as masks
+
 from .._strict import caller_location
 from ..errors import (
     HostUnavailable,
@@ -560,7 +562,8 @@ class FontLabBackend(OutlineOperations):
             info = self._read_layer_contents(document, layer, master_id, lid)
             if isinstance(layer_key, tuple):
                 foreground = self._keys[(document, "layer", glyph_id, layer_key)]
-                info = replace(info, layerId=foreground, name=layer.name)
+                name = f"mask.{layer.name}" if masks.is_view(layer) else layer.name
+                info = replace(info, layerId=foreground, name=name)
             return info
         finally:
             self._reading_slots = previous
@@ -624,7 +627,7 @@ class FontLabBackend(OutlineOperations):
                 a.point.x(),
                 a.point.y(),
             )
-            for a in layer.anchors
+            for a in masks.own_anchors(layer)
         )
         guides = tuple(
             GuideInfo(
@@ -634,7 +637,7 @@ class FontLabBackend(OutlineOperations):
                 g.angle,
                 g.name,
             )
-            for raw in layer.guidelines
+            for raw in masks.own_guides(layer)
             for g in (self._guide_line(raw),)
             # Native fact (r020-model run 1): PostScript hints are flGuideLines too.
             if not g.isHint
@@ -1000,11 +1003,14 @@ class FontLabBackend(OutlineOperations):
                     key = master_id if layer.name == old else ("auxiliary", layer.id)
                     self._layer_token(font_id, layer, master_id, info.id, key)
                     entries.append(("layer", layer))
-                    mask = layer.getMaskLayer(False)
-                    if mask is not None and mask.isValid:
+                    mask = masks.find(layer)
+                    if mask is not None:
                         self._layer_token(
                             font_id, mask, master_id, info.id, key, background=True
                         )
+                    # An embedded mask is stored in the layer listed above.
+                    mask = masks.separate(layer)
+                    if mask is not None:
                         entries.append(("layer", mask))
             self._prepare(*entries)
             package.renameMaster(old, name)
@@ -1401,8 +1407,9 @@ class FontLabBackend(OutlineOperations):
         if isinstance(layer, _PendingLayer):
             return layer.master_name
         # Old doubles may model unnamed master layers, but masks must have their own name.
+        # A view has its foreground's name: a tool would edit the foreground.
         if self._object_keys[layer_id][-1] == "background":
-            name = getattr(layer, "name", None)
+            name = None if masks.is_view(layer) else getattr(layer, "name", None)
             if not name or name == self._master_names[self._layer_masters[layer_id]]:
                 raise UnsupportedCapability(
                     "Mask has no distinct addressable layer name",
@@ -1413,7 +1420,7 @@ class FontLabBackend(OutlineOperations):
 
     def hints(self, layer_id: str) -> tuple[HintInfo, ...]:
         layer = self._object(layer_id)
-        if isinstance(layer, _PendingLayer):
+        if isinstance(layer, _PendingLayer) or masks.is_view(layer):
             return ()
         glyph_id = self._parents[layer_id]
         fid = self._tool_font(self._parents[glyph_id], "GSLayer.hints")
@@ -1450,6 +1457,8 @@ class FontLabBackend(OutlineOperations):
         part of the enclosing glyport undo group.
         """
         self._require_editable_layer(layer_id)
+        if masks.is_view(self._object(layer_id)):
+            self._own_background(layer_id)
         layer_name = self._layer_name(
             layer_id
         )  # refuse an unnamed mask before any mutation
@@ -1706,10 +1715,13 @@ class FontLabBackend(OutlineOperations):
     def background_layer(self, layer_id):
         foreground = self._object(layer_id)
         layer = (
-            None
-            if isinstance(foreground, _PendingLayer)
-            else foreground.getMaskLayer(False)
+            None if isinstance(foreground, _PendingLayer) else masks.find(foreground)
         )
+        if layer is None:
+            # A new embedded mask is not found again before it holds a shape.
+            token = self._keys.get(self._object_keys[layer_id] + ("background",))
+            if masks.is_view(self._objects.get(token)):
+                layer = foreground.getMaskLayer(True)
         if layer is None or not layer.isValid:
             layer = _PendingBackground(layer_id)
         glyph_id = self._parents[layer_id]
@@ -1726,19 +1738,23 @@ class FontLabBackend(OutlineOperations):
         foreground = self._object(layer_id)
         if isinstance(foreground, _PendingLayer):
             return
-        mask = foreground.getMaskLayer(False)
-        if mask is None or not mask.isValid:
+        mask = masks.find(foreground)
+        if mask is None:
             return
         self._require_editable_layer(layer_id)
         glyph_id = self._parents[layer_id]
         glyph = self._object(glyph_id)
         self._prepare_layer(layer_id)
-        mask_id = mask.id
-        glyph.removeLayer(mask)
-        # The glyph/foreground batch now owns removal; never publish a deleted
-        # mask wrapper from edits earlier in the same group.
-        self._changed.pop(("layer", mask_id), None)
-        self._prepared.pop(("layer", mask_id), None)
+        if masks.is_view(mask):
+            masks.remove(glyph, mask)
+            mask = masks.find(foreground)  # a separate one it was hiding
+        if mask is not None:
+            mask_id = mask.id
+            glyph.removeLayer(mask)
+            # The glyph/foreground batch now owns removal; never publish a deleted
+            # mask wrapper from edits earlier in the same group.
+            self._changed.pop(("layer", mask_id), None)
+            self._prepared.pop(("layer", mask_id), None)
         key = self._object_keys[layer_id] + ("background",)
         token = self._keys.get(key)
         if token is not None:
@@ -1937,8 +1953,8 @@ class FontLabBackend(OutlineOperations):
         return (
             layer,
             () if isinstance(layer, _PendingLayer) else tuple(layer.shapes),
-            () if isinstance(layer, _PendingLayer) else tuple(layer.anchors),
-            () if isinstance(layer, _PendingLayer) else tuple(layer.guidelines),
+            () if isinstance(layer, _PendingLayer) else masks.own_anchors(layer),
+            () if isinstance(layer, _PendingLayer) else masks.own_guides(layer),
             bindings,
             tuple(
                 (
@@ -1964,9 +1980,9 @@ class FontLabBackend(OutlineOperations):
                 isinstance(layer, _PendingLayer)
                 or (
                     tuple(s.id for s in layer.shapes) == tuple(s.id for s in shapes)
-                    and tuple(a.id for a in layer.anchors)
+                    and tuple(a.id for a in masks.own_anchors(layer))
                     == tuple(a.id for a in anchors)
-                    and tuple(g.id for g in layer.guidelines)
+                    and tuple(g.id for g in masks.own_guides(layer))
                     == tuple(g.id for g in guides)
                 )
             )
@@ -1975,7 +1991,9 @@ class FontLabBackend(OutlineOperations):
             return  # pure staging/eligibility refusal: nothing to restore or publish
         self._native()  # refuse a missing host before changing recovery state
         if isinstance(original, _PendingLayer):
-            if not isinstance(layer, _PendingLayer):
+            if masks.is_view(layer):
+                masks.remove(self._object(self._parents[layer_id]), layer)
+            elif not isinstance(layer, _PendingLayer):
                 native_id = layer.id
                 self._object(self._parents[layer_id]).removeLayer(layer)
                 self._changed.pop(("layer", native_id), None)
@@ -1985,11 +2003,12 @@ class FontLabBackend(OutlineOperations):
         else:
             layer.removeAllShapes()
             layer.addShapes(list(shapes))
-            layer.clearAnchors()
-            for anchor in anchors:
-                layer.addAnchor(anchor)
-            if tuple(g.id for g in layer.guidelines) != tuple(g.id for g in guides):
-                layer.guidelines = list(guides)
+            if not masks.is_view(layer):  # these belong to the foreground
+                layer.clearAnchors()
+                for anchor in anchors:
+                    layer.addAnchor(anchor)
+                if tuple(g.id for g in layer.guidelines) != tuple(g.id for g in guides):
+                    layer.guidelines = list(guides)
         restore_bindings(bindings)
         if isinstance(original, _PendingLayer):
             self._touch(("glyph", self._object(self._parents[layer_id])))
@@ -2005,7 +2024,11 @@ class FontLabBackend(OutlineOperations):
             "width": "metricsWidth",
         }[side]
         layer = self._object(layer_id)
-        native = "" if isinstance(layer, _PendingLayer) else getattr(layer, attr) or ""
+        native = (
+            ""
+            if isinstance(layer, _PendingLayer) or masks.is_view(layer)
+            else getattr(layer, attr) or ""
+        )
         source = self._metric_sources.get((layer_id, side))
         if source is not None and source[0] == native:
             return source[1] or None
@@ -2020,7 +2043,9 @@ class FontLabBackend(OutlineOperations):
             "right": "metricsRight",
             "width": "metricsWidth",
         }[side]
-        layer = self._writable_layer(layer_id)
+        if not wanted and masks.is_view(self._object(layer_id)):
+            return  # an embedded mask has no key of its own
+        layer = self._own_background(layer_id)
         self._prepare_layer(layer_id)
         setattr(layer, attr, wanted)
         self._metric_sources[layer_id, side] = wanted, value
@@ -2330,6 +2355,45 @@ class FontLabBackend(OutlineOperations):
             self._touch_layer(layer_id)
         return layer
 
+    def _own_background(self, layer_id):
+        """Return a writable layer with anchors, guides, hints and lib of its own.
+
+        FontLab 9.2 stores a new mask inside its foreground, where it can hold
+        shapes only: any other write would change the foreground. Glyphs
+        backgrounds hold more, so such a write first moves the shapes, with
+        their identities, to a separate mask layer. FontLab keeps a mask with
+        data of its own in that form.
+        """
+        view = self._writable_layer(layer_id)
+        if not masks.is_view(view):
+            return view
+        from .native_layer_copy import any_shape
+
+        foreground = view.ownerLayer
+        glyph = self._object(self._parents[layer_id])
+        self._prepare_layer(layer_id)
+        active = glyph.activeLayer
+        made = self._native().flLayer()
+        made.name = f"mask.{foreground.name}"
+        made.isService = True
+        made.advanceWidth = foreground.advanceWidth
+        shapes = list(view.takeShapes(any_shape(self)))
+        try:
+            for shape in shapes:
+                made.addShape(shape)
+            glyph.addLayer(made, False)
+            glyph.activeLayer = active
+        except BaseException:
+            if any(layer.id == made.id for layer in glyph.layers):
+                glyph.removeLayer(made)
+            made.takeShapes(any_shape(self))
+            view.addShapes(shapes)
+            raise
+        self._objects[layer_id] = made
+        self._pending_layer_updates.add(layer_id)
+        self._touch(("layer", foreground), ("layer", made), ("glyph", glyph))
+        return made
+
     def _lib_owner(self, id, create=False):
         kind = self._object_keys.get(id, (None, None))[1]
         if kind not in LIB_ATTRIBUTES:
@@ -2350,7 +2414,7 @@ class FontLabBackend(OutlineOperations):
         if id in self._master_names:
             return self._master_read(id, lambda package: _plain(package.masterLib))
         kind, obj = self._lib_owner(id)
-        if isinstance(obj, _PendingLayer):
+        if isinstance(obj, _PendingLayer) or masks.is_view(obj):
             return {}
         return _plain(getattr(obj, LIB_ATTRIBUTES[kind]))
 
@@ -2393,6 +2457,10 @@ class FontLabBackend(OutlineOperations):
         wanted = _plain(data)
         kind, obj = self._lib_owner(id)
         attr = LIB_ATTRIBUTES[kind]
+        if masks.is_view(obj):  # an embedded mask has no lib of its own
+            if not wanted:
+                return
+            obj = self._own_background(id)
         before = {} if isinstance(obj, _PendingLayer) else _plain(getattr(obj, attr))
         if kind == "layer":
             obj = self._writable_layer(id)
@@ -2843,7 +2911,9 @@ class FontLabBackend(OutlineOperations):
     def _prepare_layer(self, layer_id):
         self._require_editable_layer(layer_id)
         glyph = self._objects[self._parents[layer_id]]
-        self._prepare(("layer", self._objects[layer_id]), ("glyph", glyph))
+        # A view is no history object: its foreground stores the mask.
+        layer = masks.owner(self._objects[layer_id])
+        self._prepare(("layer", layer), ("glyph", glyph))
 
     def _touch(self, *entries):
         """Record (kind, native object) changes; publish now outside an undo group."""
@@ -2895,7 +2965,8 @@ class FontLabBackend(OutlineOperations):
         self._require_editable_layer(layer_id)
         glyph = self._objects[self._parents[layer_id]]
         self._pending_layer_updates.add(layer_id)
-        self._touch(("layer", self._objects[layer_id]), ("glyph", glyph))
+        layer = masks.owner(self._objects[layer_id])
+        self._touch(("layer", layer), ("glyph", glyph))
 
     def _notify(self, name, changed, *, post=False):
         self._require_history_scope(*((key[0], obj) for key, obj in changed.items()))
@@ -3454,11 +3525,11 @@ class FontLabBackend(OutlineOperations):
     def add_anchor(self, layer_id: str, anchor: AnchorInfo) -> str:
         layer = self._object(layer_id)
         if not isinstance(layer, _PendingLayer) and any(
-            a.name == anchor.name for a in layer.anchors
+            a.name == anchor.name for a in masks.own_anchors(layer)
         ):
             raise ValueError("Duplicate anchor name")
         item = self._staged_native(layer_id, anchor, self._build_anchor)
-        layer = self._writable_layer(layer_id)
+        layer = self._own_background(layer_id)
         self._prepare_layer(layer_id)
         layer.addAnchor(item)
         self._touch_layer(layer_id)
@@ -3476,7 +3547,9 @@ class FontLabBackend(OutlineOperations):
 
     def mark(self, id: str) -> int:
         obj = self._object(id)
-        return 0 if isinstance(obj, _PendingLayer) else int(obj.mark)
+        if isinstance(obj, _PendingLayer) or masks.is_view(obj):
+            return 0
+        return int(obj.mark)
 
     def glyph_tags(self, glyph_id: str) -> tuple[str, ...]:
         return tuple(str(t) for t in self._object(glyph_id).tags or ())
@@ -3497,7 +3570,7 @@ class FontLabBackend(OutlineOperations):
         hue = int(hue)
         self._native()
         kind = self._object_keys[id][1]
-        obj = self._writable_layer(id) if kind == "layer" else self._object(id)
+        obj = self._own_background(id) if kind == "layer" else self._object(id)
         layer_id = id if kind == "layer" else None
         if layer_id is not None:
             self._prepare_layer(layer_id)
@@ -3629,7 +3702,7 @@ class FontLabBackend(OutlineOperations):
         # Native fact (probe_breadth2.json): flGuideLine(angle, QPointF) plus
         # appendGuidelines([guide]) keeps the name.
         item = self._staged_native(layer_id, guide, self._new_guide)
-        layer = self._writable_layer(layer_id)
+        layer = self._own_background(layer_id)
         self._prepare_layer(layer_id)
         layer.appendGuidelines([item])
         self._touch_layer(layer_id)

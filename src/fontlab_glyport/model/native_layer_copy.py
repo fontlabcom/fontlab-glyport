@@ -3,21 +3,38 @@
 
 from dataclasses import dataclass
 
+import fontlabapp.masters.background.mask as masks
+
 from ..errors import NativeOperationError, PartialFailure, UnsupportedCapability
 from .layer_attachment import validate_name
 
 
 @dataclass(frozen=True)
 class NativeLayerCopy:
-    """Opaque owned wrappers; never a source backend, proxy, Model or font."""
+    """Opaque owned wrappers; never a source backend, proxy, Model or font.
+
+    ``mask`` is a separate mask layer. An embedded mask is part of ``foreground``.
+    """
 
     foreground: object
     mask: object | None
 
 
+def any_shape(backend):
+    """Return FontLab's AnyShape type; some builds pad the enum's names."""
+    return next(
+        v for k, v in backend._native().ShapeType.items() if k.strip() == "AnyShape"
+    )
+
+
+def all_shapes(layer):
+    """Return the shapes of a layer and of the mask embedded in it."""
+    return [*layer.shapes, *masks.embedded_shapes(layer)]
+
+
 def clone_layer(backend, source):
     clone = source.clone()
-    for old, new in zip(source.shapes, clone.shapes, strict=True):
+    for old, new in zip(all_shapes(source), all_shapes(clone), strict=True):
         new.active = old.active
         new.shapeData.name = old.shapeData.name
         backend._copy_clone_connections(old, new)
@@ -25,10 +42,11 @@ def clone_layer(backend, source):
 
 
 def capture(backend, source):
-    mask = source.getMaskLayer(False)
+    # Never clone a view: FontLab copies its whole foreground.
+    mask = masks.separate(source)
     return NativeLayerCopy(
         clone_layer(backend, source),
-        clone_layer(backend, mask) if mask is not None and mask.isValid else None,
+        None if mask is None else clone_layer(backend, mask),
     )
 
 
@@ -47,7 +65,7 @@ def validate(backend, glyph_id, master_id, name, snapshot):
             continue
         if layer.autoLayer:
             raise UnsupportedCapability("Cannot append an auto layer copy")
-        for shape in layer.shapes:
+        for shape in all_shapes(layer):
             if not shape.isComponent:
                 continue
             data = shape.shapeData
@@ -66,9 +84,7 @@ def validate(backend, glyph_id, master_id, name, snapshot):
 
 
 def stage(backend, glyph, name, snapshot):
-    any_shape = next(
-        v for k, v in backend._native().ShapeType.items() if k.strip() == "AnyShape"
-    )
+    every = any_shape(backend)
     layers = []
     for source, label in ((snapshot.mask, "mask." + name), (snapshot.foreground, name)):
         if source is None:
@@ -82,15 +98,16 @@ def stage(backend, glyph, name, snapshot):
             raise UnsupportedCapability(
                 "Copied layer name denotes a service, mask or master layer"
             )
-        shapes = list(layer.takeShapes(any_shape))
-        for shape in shapes:
-            layer.addShape(shape)
+        for part in (layer, masks.embedded(layer)):
+            if part is not None:
+                for shape in list(part.takeShapes(every)):
+                    part.addShape(shape)
         layers.append(layer)
     return layers
 
 
 def update_components(layer):
-    for shape in layer.shapes:
+    for shape in all_shapes(layer):
         if shape.isComponent:
             builder = shape.shapeData.builder
             builder.changed()

@@ -1,0 +1,373 @@
+# this_file: tests/test_embedded_masks.py
+"""Backgrounds that FontLab 9.2 stores inside their layer (Issue 280).
+
+The doubles repeat what FontLab 9.2.9835 did in a live run: ``getMaskLayer``
+gives a view with the owner's id, name, anchors, guides, lib and metrics keys,
+writes to those reach the owner, ``removeLayer(view)`` does nothing, and an
+empty new view is not found again by ``getMaskLayer(False)``.
+"""
+
+from types import SimpleNamespace as NS
+
+import pytest
+from test_layer_copy_append import _NATIVE_SERIAL, native_copy  # noqa: F401
+
+from fontlab_glyport.errors import UnsupportedCapability
+from fontlab_glyport.model.backend import AnchorInfo, GuideInfo
+
+
+class View:
+    """The mask of ``owner``: only the shapes are its own."""
+
+    isGeometryView = isMaskLayer = isService = True
+    hasEmbeddedMask = hasLegacyMask = isMasterLayer = autoLayer = False
+
+    def __init__(self, owner):
+        object.__setattr__(self, "ownerLayer", owner)
+
+    def __getattr__(self, name):
+        return getattr(self.ownerLayer, name)
+
+    def __setattr__(self, name, value):
+        if name not in {"advanceWidth", "isVisible", "isService"}:
+            setattr(self.ownerLayer, name, value)
+
+    def __eq__(self, other):
+        return getattr(other, "id", None) == self.ownerLayer.id
+
+    __hash__ = None
+
+    @property
+    def shapes(self):
+        return list(self.ownerLayer.embedded)
+
+    def addShape(self, shape):
+        self.ownerLayer.embedded.append(shape)
+
+    def addShapes(self, shapes):
+        self.ownerLayer.embedded.extend(shapes)
+
+    def removeAllShapes(self):
+        self.ownerLayer.embedded.clear()
+
+    def takeShapes(self, kind):
+        shapes, self.ownerLayer.embedded = self.ownerLayer.embedded, []
+        return shapes
+
+    def clearAnchors(self):
+        self.ownerLayer.anchors = []
+
+    def addAnchor(self, anchor):
+        self.ownerLayer.anchors.append(anchor)
+
+    def appendGuidelines(self, guides):
+        self.ownerLayer.guidelines.extend(guides)
+
+    def getMaskLayer(self, create):
+        return self.ownerLayer
+
+    def clearMask(self):
+        pass
+
+    def clone(self):
+        return self.ownerLayer.clone()
+
+
+def embedding(base, glyph):
+    """A layer type that stores a new mask inside the layer."""
+
+    class Embedding(base):
+        isGeometryView = False
+        embedded = ()
+
+        @property
+        def ownerLayer(self):
+            return self
+
+        @property
+        def hasEmbeddedMask(self):
+            return bool(self.embedded)
+
+        @property
+        def hasLegacyMask(self):
+            return not self.isMaskLayer and self.mask is not None
+
+        @property
+        def glyph(self):
+            return glyph
+
+        @glyph.setter
+        def glyph(self, value):
+            assert value is glyph
+
+        def getMaskLayer(self, create):
+            if self.isMaskLayer:
+                name = self.name.removeprefix("mask.")
+                return next((x for x in glyph.layers if x.name == name), None)
+            if not self.embedded and (self.mask is not None or not create):
+                return self.mask
+            if not self.embedded:
+                self.embedded = []
+            return View(self)
+
+        def clearMask(self):
+            if self.embedded:
+                self.embedded = []
+            elif self.mask is not None:
+                glyph.removeLayer(self.mask)
+
+        def clone(self):
+            made = super().clone()
+            for shape in made.embedded:
+                shape.id = next(_NATIVE_SERIAL)
+                shape.active, shape.shapeData.name = False, ""
+            return made
+
+        def addAnchor(self, anchor):
+            self.anchors.append(anchor)
+
+        def clearAnchors(self):
+            self.anchors = []
+
+        def addShapes(self, shapes):
+            self.shapes.extend(shapes)
+
+        def removeAllShapes(self):
+            self.shapes = []
+
+        def appendGuidelines(self, guides):
+            self.guidelines.extend(guides)
+
+    return Embedding
+
+
+@pytest.fixture
+def scene(native_copy):  # noqa: F811
+    """``native_copy`` whose Regular layer has an embedded mask of three shapes."""
+    n = native_copy
+    layer = n.layer
+    kind = embedding(type(layer), n.glyph)
+    shapes = layer.mask.shapes
+    layer.mask, layer.__class__ = None, kind
+    layer.embedded = list(shapes)
+    layer.isMaskLayer = layer.isService = False
+    layer.anchors = [NS(id=901, isValid=True, name="top", point=point(5, 6))]
+    layer.metricsLeft, layer.mark = "H", 40
+    n.shapes = shapes
+
+    def made_layer():
+        made = kind(next(_NATIVE_SERIAL))
+        made.lib, made.mark, made.unprojected = {}, 0, {}
+        made.isMaskLayer = made.isService = False
+        return made
+
+    def add(made, back):
+        made.isMaskLayer = made.isService = made.name.startswith("mask.")
+        for body in n.glyph.layers:
+            if made.name == f"mask.{body.name}":
+                body.mask = made
+        n.glyph.layers.append(made)
+
+    def remove(gone):
+        if getattr(gone, "isGeometryView", False):
+            return
+        n.glyph.layers.remove(gone)
+        for body in n.glyph.layers:
+            if body.mask is gone:
+                body.mask = None
+
+    n.module.flLayer = made_layer
+    n.glyph.addLayer, n.glyph.removeLayer = add, remove
+    n.state = lambda: (
+        layer.id,
+        layer.name,
+        [a.name for a in layer.anchors],
+        list(layer.guidelines),
+        dict(layer.lib),
+        layer.metricsLeft,
+        layer.mark,
+        layer.advanceWidth,
+        [s.id for s in layer.shapes],
+    )
+    n.before = n.state()
+    return n
+
+
+def point(x, y):
+    return NS(x=lambda: x, y=lambda: y)
+
+
+def test_background_shows_its_shapes_and_nothing_of_the_layer(scene):
+    b = scene.backend
+    info = b.background_layer(scene.lid)
+    assert info.id != scene.lid
+    assert len(info.paths) == 2 and len(info.components) == 1
+    assert info.anchors == () and info.guides == ()
+    assert b.lib(info.id) == {} and b.mark(info.id) == 0 and b.hints(info.id) == ()
+    assert b.layer_metrics_key(info.id, "left") is None
+    assert b.lib(scene.lid) and b.mark(scene.lid) == 40
+    assert b.layer_metrics_key(scene.lid, "left")
+
+
+def test_clear_empties_the_background_and_keeps_the_layer(scene):
+    b = scene.backend
+    token = b.background_layer(scene.lid).id
+    b.begin_undo("Clear")
+    b.clear_background_layer(scene.lid)
+    assert scene.layer in scene.glyph.layers and scene.state() == scene.before
+    assert scene.layer.getMaskLayer(False) is None
+    assert not b.is_valid(token) and b.is_valid(scene.lid)
+    assert ("layer", scene.layer.id) in b._changed, "the layer stores the change"
+    b.end_undo()
+    published = scene.calls[-1][1]
+    assert any(item is scene.layer for item in published)
+    assert not any(isinstance(item, View) for item in published)
+
+
+def test_clear_also_removes_a_separate_mask_hidden_by_the_embedded_one(scene):
+    old = scene.module.flLayer()
+    old.name = "mask.Regular"
+    scene.glyph.addLayer(old, False)
+    scene.backend.clear_background_layer(scene.lid)
+    assert scene.layer.getMaskLayer(False) is None
+    assert not any(x is old for x in scene.glyph.layers)
+    assert scene.state() == scene.before
+
+
+def test_new_background_keeps_its_token_before_it_holds_a_shape(scene):
+    b = scene.backend
+    scene.layer.embedded = []
+    token = b.background_layer(scene.lid).id
+    b._writable_layer(token)
+    assert b.background_layer(scene.lid).id == token
+    assert isinstance(b._object(token), View)
+    b._object(token).addShape(scene.shapes[0])
+    assert len(b.background_layer(scene.lid).paths) == 1
+    assert scene.state() == scene.before
+
+
+def write_anchor(b, token):
+    b._build_anchor = lambda a: NS(id=950, isValid=True, name=a.name, point=point(1, 2))
+    b.add_anchor(token, AnchorInfo("", "top", 1, 2))
+
+
+def write_guide(b, token):
+    b._new_guide = lambda g: NS(
+        id=951,
+        isValid=True,
+        isHint=False,
+        centerPoint=point(1, 2),
+        angle=0,
+        name=g.name,
+    )
+    b.append_guide(token, GuideInfo("", 1, 2, 0, "g"))
+
+
+WRITES = {
+    "anchor": write_anchor,
+    "guide": write_guide,
+    "lib": lambda b, token: b.set_lib(token, {"own": 1}),
+    "mark": lambda b, token: b.set_mark(token, 120),
+    "metrics key": lambda b, token: b.set_layer_metrics_key(token, "left", "=O"),
+}
+
+
+@pytest.mark.parametrize("name", WRITES)
+def test_background_data_goes_to_a_separate_mask_never_to_the_layer(scene, name):
+    b = scene.backend
+    token = b.background_layer(scene.lid).id
+    b.begin_undo("Write")
+    WRITES[name](b, token)
+    b.end_undo()
+    assert scene.state() == scene.before
+    mask = scene.layer.getMaskLayer(False)
+    assert mask is b._object(token) and mask.name == "mask.Regular"
+    assert mask in scene.glyph.layers and not scene.layer.embedded
+    assert [s.id for s in mask.shapes] == [s.id for s in scene.shapes]
+    assert scene.glyph.activeLayer is scene.bold
+    assert b.background_layer(scene.lid).id == token
+    written = {
+        "anchor": [a.name for a in mask.anchors] == ["top"],
+        "guide": len(mask.guidelines) == 1,
+        "lib": mask.lib == {"own": 1},
+        "mark": mask.mark == 120,
+        "metrics key": mask.metricsLeft == "O",
+    }
+    assert [k for k, done in written.items() if done] == [name]
+
+
+@pytest.mark.parametrize("late", [False, True])
+def test_failed_move_to_a_separate_mask_restores_the_embedded_one(scene, late):
+    b = scene.backend
+    token = b.background_layer(scene.lid).id
+    layers, add = list(scene.glyph.layers), scene.glyph.addLayer
+
+    def fail(made, back):
+        if late:
+            add(made, back)
+        raise RuntimeError("injected")
+
+    scene.glyph.addLayer = fail
+    with pytest.raises(RuntimeError, match="injected"):
+        b.set_lib(token, {"own": 1})
+    assert [x.id for x in scene.glyph.layers] == [x.id for x in layers]
+    assert [s.id for s in scene.layer.embedded] == [s.id for s in scene.shapes]
+    assert scene.state() == scene.before
+
+
+def test_empty_writes_leave_the_embedded_mask_in_place(scene):
+    b = scene.backend
+    token = b.background_layer(scene.lid).id
+    b.set_lib(token, {})
+    b.set_layer_metrics_key(token, "left", None)
+    assert scene.layer.embedded and scene.layer.mask is None
+    assert scene.state() == scene.before and not scene.calls
+
+
+def test_collection_rollback_restores_shapes_and_leaves_the_layer_alone(scene):
+    b = scene.backend
+    token = b.background_layer(scene.lid).id
+    state = b.snapshot_collection(token)
+    scene.layer.embedded = []
+    b.restore_collection(token, state)
+    assert [s.id for s in scene.layer.embedded] == [s.id for s in scene.shapes]
+    assert scene.state() == scene.before
+
+
+def test_tools_that_find_layers_by_name_refuse_an_embedded_background(scene):
+    b = scene.backend
+    with pytest.raises(UnsupportedCapability):
+        b._layer_name(b.background_layer(scene.lid).id)
+
+
+def test_layer_copy_carries_its_embedded_mask_and_adds_one_layer(scene):
+    b = scene.backend
+    count = len(scene.glyph.layers)
+    token = b.append_layer(scene.gid, scene.mid, "Copy", b.snapshot_layer(scene.lid))
+    added = b._object(token)
+    assert len(scene.glyph.layers) == count + 1
+    assert added.name == "Copy" and added.mask is None
+    assert [s.isComponent for s in added.embedded] == [False, True, False]
+    assert all(s.active and s.shapeData.name == "owned data" for s in added.embedded)
+    assert {s.id for s in added.embedded}.isdisjoint(s.id for s in scene.shapes)
+    assert scene.state() == scene.before
+    assert [s.id for s in scene.layer.embedded] == [s.id for s in scene.shapes]
+
+
+def test_layer_copy_refuses_a_missing_reference_in_the_embedded_mask(scene):
+    b = scene.backend
+    snapshot = b.snapshot_layer(scene.lid)
+    snapshot.foreground.embedded[1].shapeData.componentLayer = "Missing"
+    before = len(scene.glyph.layers)
+    with pytest.raises((ValueError, UnsupportedCapability)):
+        b.append_layer(scene.gid, scene.mid, "Copy", snapshot)
+    assert len(scene.glyph.layers) == before
+
+
+def test_history_uses_the_layer_token_for_its_embedded_background(scene):
+    from fontlab_glyport.model.history_scope import _entry_token
+
+    b = scene.backend
+    b.background_layer(scene.lid)
+    assert _entry_token(b, "layer", scene.layer) == scene.lid
+    assert _entry_token(b, "layer", View(scene.layer)) == scene.lid
