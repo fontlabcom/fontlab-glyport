@@ -263,6 +263,72 @@ def test_element_component_when_shared_reference_then_error_not_none(element):
         R.components({"elements": [element]})
 
 
+OUTLINE = {"id": "outline", "contours": [{"nodes": ["0 0", "9 0", "9 9"]}]}
+
+
+def _shared_font(*elements):
+    """Glyph "B" uses parts that glyph "A" and a master mask define."""
+    first = [
+        {"id": "stem", "elementData": OUTLINE},
+        {"elementData": {"id": "part", "component": {"glyphName": "A"}}},
+    ]
+    mask = {"layer": {"elements": [{"id": "masked", "component": {"glyphName": "C"}}]}}
+    glyphs = [
+        {"name": "B", "layers": [{"name": "Regular", "elements": list(elements)}]},
+        {"name": "A", "layers": [{"name": "Regular", "elements": first}]},
+    ]
+    masters = [{"fontMaster": {"name": "Regular", "mask": mask}}]
+    return {"font": {"glyphs": glyphs, "masters": masters}}
+
+
+def test_components_when_shared_in_another_glyph_then_resolved():
+    R = load("realuse_oracle")
+    font = _shared_font(
+        "stem",
+        {"elementData": "outline"},
+        {"elementData": "part", "transform": {"xOffset": 5}},
+        {"href": "masked"},
+    )
+    layer = R.resolved(R.layers(font, "B")["Regular"], font)
+    assert R.components(layer) == ["A", "C"]
+    assert R.placed(layer) == [("A", 5, 0), ("C", 0, 0)]
+    assert len(R.contours(layer)) == 2
+    assert R.layers(font, "B")["Regular"]["elements"][0] == "stem", "font unchanged"
+
+
+def test_has_shapes_when_only_a_shared_outline_then_true():
+    R = load("realuse_oracle")
+    font = _shared_font({"elementData": "outline"})
+    assert R.has_shapes(R.resolved(R.layers(font, "B")["Regular"], font))
+
+
+def test_resolved_when_id_is_nowhere_then_error():
+    R = load("realuse_oracle")
+    font = _shared_font({"elementData": "gone"})
+    with pytest.raises(ValueError, match="gone"):
+        R.resolved(R.layers(font, "B")["Regular"], font)
+
+
+def test_changed_layers_when_shared_mark_unlocked_by_host_then_tolerated():
+    R = load("realuse_oracle")
+    before = _shared_font(
+        {"elementData": "part", "locked": True}, {"elementData": "outline"}
+    )
+    before["font"]["glyphs"][0]["layers"][0]["anchors"] = [
+        {"name": "A"},
+        {"name": "top"},
+    ]
+    after = copy.deepcopy(before)
+    layer = after["font"]["glyphs"][0]["layers"][0]
+    del layer["elements"][0]["locked"]
+    layer["anchors"] = [{"name": "top"}]
+    oracle = R.Oracle({"id": "x"}, before, after)
+    assert oracle.changed_layers("B") == set()
+    assert oracle.touched() == set()
+    layer["elements"][0]["elementData"] = "outline"
+    assert oracle.changed_layers("B") == {"Regular"}
+
+
 @pytest.mark.parametrize(
     "element",
     [{"component": None}, {"component": []}, {"elementData": {"contours": []}}],

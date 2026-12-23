@@ -7,13 +7,16 @@ A/Light and A/Regular are unchanged; no other glyph changes."""
 
 import copy
 
-from realuse_oracle import anchors, components, contours
+from realuse_oracle import anchors, components, contours, resolved
 
 
 def check(o):
     src, dst = o.lb("A", "Regular"), o.la("A", "Bold")
     o.clause("A/Bold: paths = A/Regular's", contours(dst) == contours(src))
-    o.clause("A/Bold: components = A/Regular's", components(dst) == components(src))
+    o.clause(
+        "A/Bold: components = A/Regular's",
+        components(resolved(dst, o.after)) == components(resolved(src, o.before)),
+    )
     o.clause(
         "A/Bold: anchors = A/Regular's",
         anchors(dst) == anchors(src),

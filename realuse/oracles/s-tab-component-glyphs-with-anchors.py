@@ -6,13 +6,13 @@ least one anchor, in font order. Expected on plum-var (current master Regular):
 the tab shows exactly those glyphs, computed from the before copy (69 composites
 such as Aacute ... ygrave), and the font is unchanged."""
 
-from realuse_oracle import anchors, components, contours, layers, tab_glyphs
+from realuse_oracle import anchors, components, contours, layers, resolved, tab_glyphs
 
 
 def candidates(o):
     found = []
     for g in o.before["font"]["glyphs"]:
-        layer = layers(o.before, g["name"]).get(o.layer)
+        layer = resolved(layers(o.before, g["name"]).get(o.layer), o.before)
         if layer and not contours(layer) and components(layer) and anchors(layer):
             found.append(g["name"])
     return found

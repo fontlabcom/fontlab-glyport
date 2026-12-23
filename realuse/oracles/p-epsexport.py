@@ -22,6 +22,7 @@ from realuse_oracle import (
     layers,
     master_at,
     points,
+    resolved,
 )
 
 PROBE = "seven"
@@ -31,7 +32,7 @@ def shaped(o, master):
     return sorted(
         g["name"]
         for g in o.before["font"]["glyphs"]
-        if has_shapes(layers(o.before, g["name"]).get(master))
+        if has_shapes(resolved(layers(o.before, g["name"]).get(master), o.before))
     )
 
 
@@ -89,7 +90,7 @@ def example(o):
         master = master_at(o.before, where)
         for glyph in shaped(o, master):
             rel = f"out/GGPlum-{name}-{glyph}.eps"
-            layer = layers(o.before, glyph)[master]
+            layer = resolved(layers(o.before, glyph)[master], o.before)
             text = "%!PS-Adobe-3.1 EPSF-3.0\n"
             box = bounds(points(layer))
             if box:

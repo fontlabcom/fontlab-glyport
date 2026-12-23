@@ -11,7 +11,15 @@ Regular (x-height 478, ascender 765): 24 analysed; u v w x dotlessi sit exactly
 on 478 and pass; the other 19 are flagged and shown in the new tab. The font is
 unchanged."""
 
-from realuse_oracle import bounds, has_shapes, layers, points, tab_glyphs, tab_text
+from realuse_oracle import (
+    bounds,
+    has_shapes,
+    layers,
+    points,
+    resolved,
+    tab_glyphs,
+    tab_text,
+)
 
 ASC = ["b", "d", "f", "h", "k", "l", "t", "thorn", "germandbls"]
 XH = [
@@ -44,7 +52,7 @@ def expected(o):
     analysed, flagged = [], []
     for names, metric in ((ASC, master["ascender"]), (XH, master["xHeight"])):
         for name in names:
-            layer = layers(o.before, name).get(o.layer)
+            layer = resolved(layers(o.before, name).get(o.layer), o.before)
             if not has_shapes(layer):
                 continue
             analysed.append(name)

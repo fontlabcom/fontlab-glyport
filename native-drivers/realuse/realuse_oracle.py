@@ -73,11 +73,69 @@ def glyph_record(vfj: dict, glyph: str) -> dict | None:
 GLYPH_NOISE = frozenset({"lastModified"})
 
 
+def shared_parts(vfj: dict) -> tuple[dict, dict]:
+    """The shared elements and element data of a font by id; a glyph's win over a mask's."""
+    font = vfj["font"]
+    masks = [m["fontMaster"].get("mask") or {} for m in font.get("masters", [])]
+    found = [m["layer"] for m in masks if isinstance(m.get("layer"), dict)]
+    found += [layer for g in font.get("glyphs", []) for layer in g.get("layers", [])]
+    elements, contents = {}, {}
+    for layer in found:
+        for holder in (layer, layer.get("mask"), layer.get("bones")):
+            for element in (holder or {}).get("elements") or ():
+                if not isinstance(element, dict) or "href" in element:
+                    continue
+                if "id" in element:
+                    elements[element["id"]] = element
+                stored = element.get("elementData")
+                if isinstance(stored, dict) and "id" in stored:
+                    contents[stored["id"]] = stored
+    return elements, contents
+
+
+def _is_reference(element: dict | str) -> bool:
+    if isinstance(element, str) or "href" in element:
+        return True
+    stored = element.get("elementData")
+    return isinstance(stored, str) or (isinstance(stored, dict) and "href" in stored)
+
+
+def resolved(layer: dict | None, vfj: dict) -> dict | None:
+    """``layer`` with its shared parts filled in from anywhere in the font ``vfj``.
+
+    FontLab writes a part that it has already written as its id or ``{"href": id}``.
+    An id that the font does not define is an error. The font is not changed.
+    """
+    if not any(map(_is_reference, (layer or {}).get("elements", []))):
+        return layer
+    elements, contents = shared_parts(vfj)
+
+    def target(label: str, known: dict) -> dict:
+        if label not in known:
+            raise ValueError(f"the font does not define the shared part {label!r}")
+        return known[label]
+
+    whole = []
+    for element in layer["elements"]:
+        if isinstance(element, str):
+            element = target(element, elements)
+        elif "href" in element:
+            rest = {k: v for k, v in element.items() if k != "href"}
+            element = {**target(element["href"], elements), **rest}
+        stored = element.get("elementData")
+        if isinstance(stored, dict) and "href" in stored:
+            stored = stored["href"]
+        if isinstance(stored, str):
+            element = {**element, "elementData": target(stored, contents)}
+        whole.append(element)
+    return dict(layer, elements=whole)
+
+
 def element_component(element: dict) -> dict | None:
     """The element's component, direct or in ``elementData``; else None.
 
-    The rule of ``fontlab_glyport.model.creation.element_component``. A layer alone
-    cannot resolve a reference to shared data, so that is an error, not "none".
+    The rule of ``fontlab_glyport.model.creation.element_component``. A reference to
+    shared data is an error, not "none": pass the layer through ``resolved`` first.
     """
     stored = element.get("elementData") if isinstance(element, dict) else element
     if isinstance(element, dict) and "href" in element:
@@ -170,7 +228,13 @@ def without_ui_state(layer: dict | None) -> dict | None:
     return {k: v for k, v in layer.items() if k not in LAYER_UI_STATE}
 
 
-def same_layer(lb: dict | None, la: dict | None) -> bool:
+def same_layer(
+    lb: dict | None,
+    la: dict | None,
+    before: dict | None = None,
+    after: dict | None = None,
+) -> bool:
+    """Equal but for FontLab's own changes; ``before``/``after`` resolve shared parts."""
     if lb == la:
         return True
     if lb is None or la is None:
@@ -178,7 +242,14 @@ def same_layer(lb: dict | None, la: dict | None) -> bool:
     lb, la = without_ui_state(lb), without_ui_state(la)
     if lb == la:
         return True
-    if host_unlock_8512(lb, la, italic=lb.get("name") in ITALIC):
+    wb, wa = lb, la
+    if (
+        before
+        and after
+        and any(isinstance(e, dict) and e.get("locked") for e in lb.get("elements", []))
+    ):
+        wb, wa = resolved(lb, before), resolved(la, after)
+    if host_unlock_8512(wb, wa, italic=lb.get("name") in ITALIC):
         HOST_8512.append(str(lb.get("name")))
         return True
     from realuse_common import auto_rebuild  # heavy module: lazy
@@ -186,7 +257,12 @@ def same_layer(lb: dict | None, la: dict | None) -> bool:
     return auto_rebuild(lb, la)
 
 
-def same_glyph(gb: dict | None, ga: dict | None) -> bool:
+def same_glyph(
+    gb: dict | None,
+    ga: dict | None,
+    before: dict | None = None,
+    after: dict | None = None,
+) -> bool:
     if gb is None or ga is None:
         return gb is ga
     keys = (gb.keys() | ga.keys()) - GLYPH_NOISE - {"layers"}
@@ -199,7 +275,9 @@ def same_glyph(gb: dict | None, ga: dict | None) -> bool:
         layer.get("name", str(i)): layer for i, layer in enumerate(ga.get("layers", []))
     }
     mark = len(HOST_8512)
-    same = lb.keys() == la.keys() and all(same_layer(lb[n], la[n]) for n in lb)
+    same = lb.keys() == la.keys() and all(
+        same_layer(lb[n], la[n], before, after) for n in lb
+    )
     HOST_8512[mark:] = [f"{gb.get('name')}/{layer}" for layer in HOST_8512[mark:]]
     return same
 
@@ -486,7 +564,9 @@ class Oracle:
     def changed_layers(self, glyph: str) -> set[str]:
         lb, la = layers(self.before, glyph), layers(self.after, glyph)
         return {
-            n for n in lb.keys() | la.keys() if not same_layer(lb.get(n), la.get(n))
+            n
+            for n in lb.keys() | la.keys()
+            if not same_layer(lb.get(n), la.get(n), self.before, self.after)
         }
 
     def touched(self) -> set[str]:
@@ -494,7 +574,9 @@ class Oracle:
         gb = {g["name"]: g for g in self.before["font"].get("glyphs", [])}
         ga = {g["name"]: g for g in self.after["font"].get("glyphs", [])}
         return {
-            n for n in gb.keys() | ga.keys() if not same_glyph(gb.get(n), ga.get(n))
+            n
+            for n in gb.keys() | ga.keys()
+            if not same_glyph(gb.get(n), ga.get(n), self.before, self.after)
         }
 
     def font_keys_changed(self) -> set[str]:
@@ -540,7 +622,8 @@ class Oracle:
         found = {
             g
             for g in self.touched() - {base}
-            if base in components(layers(self.before, g).get(layer))
+            if base
+            in components(resolved(layers(self.before, g).get(layer), self.before))
         }
 
         def follows(glyph: str) -> bool:
@@ -552,7 +635,9 @@ class Oracle:
                 if name != layer or lb is None or la is None:
                     return False
                 changed = {k for k in set(lb) | set(la) if lb.get(k) != la.get(k)}
-                if not changed <= following or components(lb) != components(la):
+                if not changed <= following or components(
+                    resolved(lb, self.before)
+                ) != components(resolved(la, self.after)):
                     return False
             return True
 

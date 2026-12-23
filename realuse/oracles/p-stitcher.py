@@ -18,6 +18,7 @@ from realuse_oracle import (
     on_outline,
     perimeter,
     placed,
+    resolved,
     same_cycle,
     set_contours,
 )
@@ -36,7 +37,7 @@ def mask(vfj):
 
 def check(o):
     src = contours(o.lb("A"))
-    dots = placed(o.la("A"))
+    dots = placed(resolved(o.la("A"), o.after))
     o.clause("A/Regular: no paths left in the foreground", not contours(o.la("A")))
     low = sum(int(perimeter(c) // 100) for c in src)
     o.clause(

@@ -13,7 +13,7 @@ of A uses A as its first component, and no existing glyph changes."""
 
 import re
 
-from realuse_oracle import components, glyph_record, layers
+from realuse_oracle import components, glyph_record, layers, resolved
 
 CODES = {
     "gravecomb": "0300",
@@ -56,7 +56,7 @@ def check(o):
     o.clause(
         "any new composite of A starts with component A",
         all(
-            components(la)[:1] == ["A"]
+            components(resolved(la, o.after))[:1] == ["A"]
             for n in composites
             for la in layers(o.after, n).values()
         ),

@@ -9,14 +9,15 @@ and every other glyph stay unchanged."""
 
 import copy
 
-from realuse_oracle import anchors, components, contours
+from realuse_oracle import anchors, components, contours, resolved
 
 
 def check(o):
     src, dst = o.lb("A", "Light"), o.la("A", "Regular")
     o.clause("A/Regular: paths = A/Light's", contours(dst) == contours(src))
     o.clause(
-        "A/Regular: components = A/Light's (none)", components(dst) == components(src)
+        "A/Regular: components = A/Light's (none)",
+        components(resolved(dst, o.after)) == components(resolved(src, o.before)),
     )
     o.clause(
         "A/Regular: anchors = A/Light's",

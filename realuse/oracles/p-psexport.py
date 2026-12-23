@@ -7,7 +7,7 @@ closed paths, "stroke", "showpage"). plum-var's instances (Light, Regular, Bold)
 sit on its masters, so each file has one page per glyph with shapes in that
 master, and the "seven" page draws seven's paths. The font is unchanged."""
 
-from realuse_oracle import contours, has_shapes, instances, layers, master_at
+from realuse_oracle import contours, has_shapes, instances, layers, master_at, resolved
 
 PROBE = "seven"
 
@@ -16,7 +16,7 @@ def shaped(o, master):
     return [
         g["name"]
         for g in o.before["font"]["glyphs"]
-        if has_shapes(layers(o.before, g["name"]).get(master))
+        if has_shapes(resolved(layers(o.before, g["name"]).get(master), o.before))
     ]
 
 
@@ -67,7 +67,7 @@ def example(o):
         master = master_at(o.before, where)
         text = "%!PS\n<</Install { 100 300 translate .4 .4 scale } bind >> setpagedevice\n\n"
         for glyph in shaped(o, master):
-            n = len(contours(layers(o.before, glyph)[master]))
+            n = len(contours(resolved(layers(o.before, glyph)[master], o.before)))
             text += (
                 f"%% {glyph}\n" + "0 0 moveto\nclosepath\n" * n + "stroke\nshowpage\n\n"
             )
