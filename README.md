@@ -2,15 +2,11 @@
 this_file: README.md
 ---
 
-## Development status
-
-Native qualification is open for installed workflows, including wrapper and resource compatibility, panels, complete-font history and save/reopen behavior.
-
 ## Repository and development
 
 The runtime lives in `src/`, its offline tests in `tests/`, and its consumer drivers in `realuse/` and `native-drivers/`. Edit site pages in `src_docs/md/` and guides in `src_docs/md/guides/`. In a Python 3.13 environment, install `src_docs/requirements.txt` with `uv pip install --require-hashes -r src_docs/requirements.txt`, then run `sh src_docs/build.sh` to rebuild `docs/` with fly-january 0.4.0 (remote theme assets) and FontLab chrome. Run the site checks with `python -m unittest discover -s tests_docs -v`.
 
-Keep runtime, ordinary installed artifacts, native workflows and published documentation as separate acceptance results. Track open checks in [TODO.md](TODO.md), the implementation route in [PLAN.md](PLAN.md), and dated evidence in [CHANGELOG.md](CHANGELOG.md).
+Open checks are in [TODO.md](TODO.md), larger remaining work in [PLAN.md](PLAN.md) and finished work in [CHANGELOG.md](CHANGELOG.md). Rules for contributors are in [AGENTS.md](AGENTS.md).
 
 # Glyport
 
@@ -22,7 +18,7 @@ Open `install.vfpy` in FontLab 9 and restart after installation. The stub uses [
 
 Host code targets Python 3.11 arm64; metadata permits Python 3.11+ externally. A terminal environment is not visible in FontLab.
 
-For a terminal install, use uv to install Glyport with the reviewed App and Pens wheels in the selected interpreter. Editable installation into FontLab is owner-managed.
+For a terminal install, run `uv pip install --python PATH_TO_PYTHON fontlab-glyport` with the interpreter that you chose. Editable installation into FontLab is owner-managed.
 
 Do not change FontLab's live environment without the owner's instruction; choose that interpreter explicitly. Glyport requires `fissix>=24.4.24`, `glyphslib>=6.16.1`, `fontlab-fontlabapp>=1.2.44` and `fontlab-python-pens>=1.0.0`. Use genuine reviewed App and Pens distributions. GlyphData supplies named-glyph categories; imports and data loading stay lazy. A sys.path launcher does not install dependencies. Glyport never installs packages automatically. Optional extras, retained for existing installers:
 
@@ -32,7 +28,7 @@ Do not change FontLab's live environment without the owner's instruction; choose
 | `geometry`  | Public fontTools for exact bounds; FontLab's bundled private fontTools can also supply supported operations. |
 | `boolean`   | skia-pathops for detached-layer overlap removal.                                                             |
 | `glyphdata` | Legacy installer name; retains the same glyphsLib minimum as the base package.                               |
-| `native`    | External driver for `glyport verify --native`. Supply the workspace’s `fontlab-remopy>=0.2` wheel.     |
+| `native`    | External driver for `glyport verify --native`. Installs `fontlab-remopy>=0.2`.     |
 | `test`      | pytest and fontTools for source tests.                                                                       |
 
 See [DEPENDENCIES.md](DEPENDENCIES.md) for environment boundaries. Remopy runs externally.

@@ -4,37 +4,48 @@ this_file: PLAN.md
 
 # Remaining work
 
-Start with foreground-layer identity, Glyph Info and resource/dialog lifetime in maintained consumers. Fix the shared cause across the affected providers and consumers. Use focused smoke and regression checks while implementing. Reserve full artifact, platform and native acceptance for the corresponding rows in [TODO.md](TODO.md). Keep the original C13 identifiers for outstanding checks.
+[TODO.md](TODO.md) has the single checks. This page says what they are for and which
+rules the work must keep.
 
-## Foreground layers, native history and consumers
+## Native behavior
 
-- Keep foreign Glyphs semantics in Glyport, generic Qt/native mechanics in App and fontParts/UFO in Fontport. Preserve facade and bootstrap identity, second-context refusal, raw `ask_string` values and registration-sync failure behavior. Use the matching App ownership and shared Pens adapters.
-- On all four fonts, qualify stored and pending-master roles, projection, duplicate/interpolating layers, order, exact-target edits and cache/lifetime/history rebinding. The declared-slot collection includes pending masters. The original Transform workflow requires a stored-only iterator.
-- Use the matching regular Font window for package writes. Re-review deletion/preparation guards, retain prospective owners and original COW payloads through creation, nested retries, focus changes and final history/cache publication. Track tool-owned UI/kerning history separately.
-- Exercise installed plugin menus, reporter painting, filters, exports, the three nonmodal demo reports and every maintained Vanilla/Cocoa consumer. Cover deferred disposal, signal ownership, cancellation, resize/key events, tables, editable and numeric controls, images/DPR and resources. Preserve explicit background-painting, unsupported-phase and literal-NUL refusals. Qualify actual input-method text.
-- Record build and installed origins. Compare entire fonts, UI/cache and dirty state across successive edits, errors, disposal, Undo/Redo and independently reopened files. Keep the original workflow denominator, public data/licence hashes, copies and aliases. Preserve all 17 workspace native rows. Selected fixtures and imports do not establish the 80% Glyphs compatibility target.
-- Qualify embedded backgrounds, whole-master kerning and shared components in live FontLab against the reviewed App and Pens. Fix real-use comparisons of changed layers containing bare shared-element IDs before relying on those checks.
+The runtime passes its tests outside FontLab, but only selected workflows ran inside it.
+The next goal is one session with the released packages on all four test fonts: layers,
+backgrounds, kerning, history, plugins and windows. Compare complete fonts and reopened
+files. Fix a shared cause in the package that owns it: Glyphs behavior here, general Qt
+and FontLab code in App, fontParts and UFO in Fontport.
 
-## Glyph Info, managers and production metadata
+Keep these results: a second context is refused; `ask_string` returns raw values; pending
+masters stay part of the declared slots; a retry keeps its owners and original data; the
+history of windows and of kerning tools stays separate; background painting, unsupported
+phases and literal NUL text are refused. The goal of 80% Glyphs compatibility needs the
+original script list, not selected fixtures.
 
-- Reconcile the reviewed Issue 207 manager candidate with current providers and real consumers before promotion. Keep the canonical runtime, ordinary installed artifacts and native qualification distinct. Issue 211 follow-up checks remain open. Issue 210 concerns future plugin architecture. Issue 214 is the corrected preparation catalogue.
-- Qualify `GSGlyph.glyphInfo` and `GSGlyphsInfo` across wrapper profiles 2/3/4. Exercise optional fonts, parent-aware document/shared selectors, local/custom/global lookup, real resources, all six fields and description. Preserve immutable raw records, true misses and dependency/capability refusals. Test name, alias, Unicode, suffix, compound, Indic and model/copy/read-only routes.
-- Qualify custom/local constructors, parser, reset, sidebar/filter/icon/list/count/predicate/default/copy/tree, once/cache/rank/recovery, URL reload, current-row summary and complete placeholder-font cache. Cover fontType/file observers, deallocation/superclass and repeated shared state. Bind P01–P32 loaders and P28–P31 discovery to lawful resources. Cover bounded regular files, token/plist mutation, lazy base order, duplicates, folder versus supplied arrays, FinderInfo cleanup, Foundation aliases/order/NSString and the `B32@0:8@16^@24` None/NULL/error ABI.
-- Check private/default resources and actual Foundation/CF/CG/CT/NSString/NSNumber/NSObject versions and ABI. Preserve fixed-class shared allocation versus first-receiver plain initialization, distinct guards, process-global pointer, NSException-only recovery and the lack of a constructor finally-drain. Verify Chinese jobs against all 38,206 positions and four lawful inputs, and 11,172 Hangul syllables with 44,289 current lookups. Check row fields, source bounds, component storage/cache/locks and schedules.
-- Verify name/base/suffix overlays, keep-name Icon/SF-Symbol, Unicode precedence/synthesis, rename/reset/refresh, copy/append/PUA, script None and database case versus Unicode categories. Preserve nullable fields, alias/altName assignments, stored raw spelling, shallow/deep copy, legacy and primary encodings, suffix tokens, Arabic stages and explicit missing/unknown recipe and detached-reset refusals.
-- Preserve the 72,131-key primary/legacy relation, insertion and collision order, signed 32-bit/UTF-16 gates and static GlyphData cache ownership. Check Greek sentinels, dotless-I deduplication, keep-name/PUA, parentless Arabic, legacy-only .isol, metadata-only reset and rename/refresh. Qualify Latin, Greek, Cyrillic, Arabic, Devanagari and unscripted marks. Scope Unicode 17/macOS 27.2 results to their recorded platform.
-- Verify ordered duplicate/inactive custom parameters, curly quotes, first-active lookup versus first-object membership, assignment/removal, legacy lib keys, font/master isolation, userData/numeric conversion and Arabic postprocessing. Preserve raw ROS strings and attribution pending lawful exact mappings.
+## Glyph Info and managers
 
-## Installer, dependencies and release qualification
+Compare the Issue 207 candidate with the current providers before any of it is used.
+Then check `GSGlyph.glyphInfo` and `GSGlyphsInfo` in profiles 2, 3 and 4 with real
+managers and legal resources:
 
-- For Issue 271, verify the required hook result for the integrated installer where that receipt is missing. Check package, Script and Extension origins individually and run the released installer on macOS and Windows through the admitted host lane.
-- Choose the reviewed published App that supplies the APIs required at the 1.2.44 floor. Keep outstanding App menu, floor-matching and metrics/master/history/warning checks with their provider. Keep source verification on arm64 CPython 3.11 with the reviewed sibling providers. Match Fly >=1.3 in the same interpreter for Fly consumers.
-- Qualify the complete lawful six-provider cohort and both ordinary installed tuples on the same clean source. Refresh matching Echopy and authored guides where current APIs require it. Retain actual hashes, module origins, consumer/example results, licences and privacy boundaries. Excluded providers must not be accessed or fabricated. Record each wheel and sdist member in the integrator’s licence inventory. Apply the owner’s Apache-2.0 ruling to any code that still needs per-file review, using clean-room rewrites for GPL and retaining notices for authorized BSD/MIT relicensing. Preserve Unicode and CC0 exceptions.
-- Qualify Issue 255's released launcher on an admitted host after D43 recovery. Check source selection, retained failed/live handles, provider caches, cancellation and PythonQt dialogs. Keep candidate delivery, release and installation authorizations separate.
-- Verify the 1.2.18 CI run, GitHub release, PyPI publication through Trusted Publishing, and published archives. Check Windows workflows and the light theme on the published documentation site.
+- Keep raw records unchanged, and keep the difference between a missing glyph, a missing resource and an unsupported feature.
+- Constructors, parser, reset, sidebar, filters, counts, caches, reload and the placeholder-font cache.
+- Foundation, CoreFoundation, CoreGraphics and CoreText calls, including shared allocation, guards and the error argument.
+- The full tables: 72,131 primary and legacy names, 38,206 Chinese positions with four inputs, 11,172 Hangul syllables with 44,289 lookups.
+- Names, suffixes, production names, Arabic stages, script and case resets, copied and detached glyphs.
+- Custom parameters: order, duplicates, inactive entries, number conversion and raw ROS text.
 
-## Paused work and later checks
+Unicode 17 results on macOS 27.2 count for that platform only.
 
-- Issue 123 implementation remains paused. Preserve the Issue 123/201 branches, original corpus and protected menu seam. On explicit resumption, enumerate the remaining 26+25 physical assertions and the semantic field/state expectations for the 1,580 factory queries. Reconcile D30 safety, canonical/current sources and owner attachments before any promotion or branch retirement. Preserve D29/D30/D31 resource and native gates.
-- Repoint outdated native-evidence references in the compatibility guide and bridge-test docstring. Measure whole native-driver coverage against the existing release audit. Exercise the CLI native branch through the serialized runner.
-- Keep the unchanged 80% per-changed-module gate, independent review and delivery hooks. Reconcile concurrent source and callers before integration. Verify remote SHA and matching CI, retain failed evidence and recoverable unique work, and check current owner/worktree attachments before cleanup.
+## Packages and installer
+
+Test the published App at the declared floor instead of the sibling source. Qualify the
+installer and the launcher on macOS and Windows. After the licence inventory, build one
+clean set of packages and run all consumers and examples on it. Do not open or replace
+excluded providers. Rewrite code with a GPL origin from scratch; keep the notices of BSD
+and MIT code.
+
+## Paused
+
+Issue 123 stays paused by the owner. Its branches, original scripts and open checks are
+kept. When it starts again, compare them with the current source before anything is
+promoted or removed.

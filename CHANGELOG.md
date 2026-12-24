@@ -2,6 +2,18 @@
 this_file: CHANGELOG.md
 ---
 
+## 1.2.20 — 2026-12-24
+
+- Documentation cleanup. AGENTS is one guide without repeated or dated sections, and
+  TODO and PLAN hold open work only. README and the site give the PyPI command for a
+  terminal install.
+- Checked the 1.2.18 release: the Documentation and Release workflows passed on
+  `0313571`, the GitHub release exists, and PyPI has the wheel and the sdist.
+
+## 1.2.19 — 2026-12-23
+
+- Rebuilt the generated documentation site. No package code changed.
+
 ## 1.2.18 — 2026-12-23
 
 ### Kerning and components
@@ -30,7 +42,7 @@ this_file: CHANGELOG.md
 - Restored the exact bytes of the Unicode positional joining and public script suffix data.
 - Confirmed that package metadata declared Apache-2.0 for project code and retained the Unicode and CC0 terms and required notices. The per-file licence inventory and fresh archive checks remained open.
 
-## Entries already present in v1.2.17
+## 1.2.17 — 2026-12-14
 
 - The documentation uses fly-january 0.4.0 or later (remote theme assets) and keeps MaterialX assets local.
 

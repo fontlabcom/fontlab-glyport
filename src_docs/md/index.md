@@ -12,7 +12,7 @@ Open `install.vfpy` in FontLab 9 and restart after installation. The stub uses [
 
 Host code targets Python 3.11 arm64; metadata permits Python 3.11+ externally. A terminal environment is not visible in FontLab.
 
-For a terminal install, use uv to install Glyport with the reviewed App and Pens wheels in the selected interpreter. Editable installation into FontLab is owner-managed.
+For a terminal install, run `uv pip install --python PATH_TO_PYTHON fontlab-glyport` with the interpreter that you chose. Editable installation into FontLab is owner-managed.
 
 Do not change FontLab's live environment without the owner's instruction; choose that interpreter explicitly. Glyport requires `fissix>=24.4.24`, `glyphslib>=6.16.1`, `fontlab-fontlabapp>=1.2.44` and `fontlab-python-pens>=1.0.0`. Use genuine reviewed App and Pens distributions. GlyphData supplies named-glyph categories; imports and data loading stay lazy. A sys.path launcher does not install dependencies. Glyport never installs packages automatically. Optional extras, retained for existing installers:
 
@@ -22,7 +22,7 @@ Do not change FontLab's live environment without the owner's instruction; choose
 | `geometry`  | Public fontTools for exact bounds; FontLab's bundled private fontTools can also supply supported operations. |
 | `boolean`   | skia-pathops for detached-layer overlap removal.                                                             |
 | `glyphdata` | Legacy installer name; retains the same glyphsLib minimum as the base package.                               |
-| `native`    | External driver for `glyport verify --native`. Supply the workspace’s `fontlab-remopy>=0.2` wheel.     |
+| `native`    | External driver for `glyport verify --native`. Installs `fontlab-remopy>=0.2`.     |
 | `test`      | pytest and fontTools for source tests.                                                                       |
 
 See [DEPENDENCIES.md](https://github.com/fontlabcom/fontlab-glyport/blob/main/DEPENDENCIES.md) for environment boundaries. Remopy runs externally.

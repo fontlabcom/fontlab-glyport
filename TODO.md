@@ -2,35 +2,49 @@
 this_file: TODO.md
 ---
 
-- [ ] Advance current-layer, Glyph Info and resource/dialog lifetime fixes with matching App/Pens consumers and focused regressions in maintained workflows.
-- [ ] C13-06 — On all four fonts verify duplicate/interpolating and stored-role identity, cache/order, exact edits, history rebinding, Undo/Redo and reopen. Retain the pending-master/stored-only Transform gap.
-- [ ] C13-23 — Re-review the prospective owner guards for deletion and preparation (Issue 123 H2, FontLab issue 8573). Test registered creation, current-Glyph fallback, Font-window package edits, focus changes, nested retry/recovery and Apply/Undo/Redo/reopen with matching App. Respect the Issue 123 hold.
-- [ ] C13-02/32 — For all 17 native rows record the installed artifact origins, FontLab build, wrappers and resources. Compare complete font/UI/cache/dirty state across successive edits, errors, disposal, Undo/Redo and independent reopen.
-- [ ] C13-05/26N/28/36 — Run the reporter end to end from the installed wheel. Check priority, caller-owned content and deferred teardown, `FILTER_MENU` routing outside `MENU_TITLES` through App `OwnedMenus.own_menu`, filter Apply/Cancel/title-bar close, export and unsupported phases.
-- [ ] C13-29/30/31 — Run each Vanilla/Cocoa consumer in PythonQt. Check session lifetime, tabs, activation, stack/Box geometry, resize, hidden/reordered views, NIB/images/DPR, key routing, nested callbacks, bindings, scheduling/cancellation and repeated disposal. Exercise table text/checkboxes, both selection routes, editable choices, numeric ranges, Qt properties, ownership, literal NUL and input methods.
-- [ ] C13-58 — Open and close all three nonmodal Scripts demo report windows through installed Fly/App and compare open-document state before and after.
-- [ ] C13-17 — Run the original scripts through the admitted native lane with public data/licence hashes and copy/alias/cache snapshots. Retain all original identities, failures and the full denominator.
-- [ ] C13-09/53 — Record actual font type, URL and file observer events and default resource identities. Exercise the original manager workflows against supported ABIs/versions, including Chinese/Hangul fields, order, locks and component caches.
-- [ ] C13-22/48/49 — Reconcile Issue 207 with current providers. Run the public Glyph Info entry points through real custom/global/local managers, explicit fonts and document/shared loaders for profiles 2/3/4. Check all six fields and raw snapshots, descriptions, synthesis, genuine misses and dependency/capability refusals.
-- [ ] C13-19/51 — Run real-manager edit, refresh and reset through installed bindings. Check name/suffix, ROS/Arabic presentation, additional Unicode, detached-reset and missing-recipe refusals, and preserve exact resource and wrapper identities.
-- [ ] C13-18/44 — Test native unicodeLegacy snapshots, global lookup and copy against the complete 72,131-key primary/legacy relation. Verify collision order, field separation, immutable inputs and parentless Arabic refusal.
-- [ ] C13-20/40 — Verify native GSGlyphInfo.script reads and GSGlyph script/storeScript edits/resets through custom managers. Record installed origins, detached refusals and preservation snapshots.
-- [ ] C13-21/41 — Exercise case/storeCase edits and resets against the exact installed artifacts and full consumer cohort. Compare case metadata, custom-manager results and detached refusals before and after.
-- [ ] C13-39 — Verify delivery of the auxiliary-name fix on the reviewed source, then test native import/copy for None, empty and nonempty names with master/background controls and saved/reopened comparisons.
-- [ ] C13-42/46 — Test string and arbitrary-object parameter conversion on a supported non-macOS host. Verify ordered native parameters, nested mutation, repeated insertion, cross-owner reparenting, Undo/Redo and reopened persistence.
-- [ ] C13-43 — Obtain lawful exact ROS mappings and provenance before enabling replacement. Compare ordered raw strings and custom-manager results, then verify native persistence and history.
-- [ ] C13-52 — Run P01–P32 initialization and P28–P31 document reload/discovery using lawful providers and matching archives. Check error-slot binding, component finalization, native alias/order, ordinary consumers and outstanding D29/D30/D31 gates.
-- [ ] Issue 271 — Confirm any outstanding independent cohort review and required pre-push hook receipt for the integrated installer. Exercise the released installer on native macOS/Windows through the admitted lane and check each package, Script and Extension origin and completion.
-- [ ] C13-25 — Select the reviewed published App release for the declared 1.2.44 floor and prove the required APIs through actual consumers before replacing the development source.
-- [ ] C13-35 — Complete the integrator’s per-file `reports/licence-inventory.md`. Classify Unicode/CC0 data and third-party notices, then run `tests/test_issue111_distribution.py` against fresh artifacts.
-- [ ] C13-38/37 — After the licensing work, record a clean source tuple and fresh archive hashes. Refresh matching Echopy/docs where needed and verify both ordinary installed six-provider cohorts, consumers and authored examples with lawful inputs. Preserve excluded-provider boundaries. Record the reviewed release candidate.
-- [ ] Issue 255 — After D43 recovery and admission, run launcher source selection, failed/live-handle refusal, cancellation and PythonQt dialogs on the released installed Fly/provider tuple with cache ownership and original-workflow checks.
-- [ ] C13-13/16/54 (paused) — Await explicit Issue 123 resumption. Enumerate outstanding 26+25 physical compound/custom/local assertions and semantic expectations for the 1,580 factory queries, reconcile D30, then run original native/version workflows before canonical promotion review.
-- [ ] Paused Issue 123/201 branches — Preserve `integrate-20261104` (cb791beb), issue-201 (25e0e0ea), `issue-201-archive-20261103` (fd9f5c12) and six `issue-123-*-2026110x` checkpoints from 77c936ae9. On explicit resumption inventory owner work and accepted source SHAs, rederive wanted metadata on current main in a fresh clone and prove recovery before retiring branches.
-- [ ] Measure whole native-driver modules against the release audit’s 0–50.98% coverage and exercise the CLI `--native` route through `verification/issue-104/fl-native.sh` with an owned fixture and receipt.
-- [ ] Repoint the native-evidence references to `WORK.md` in the compatibility guide and the `tests/test_glyphsapp_fontlab_bridge.py` docstring to the current native acceptance rows.
-- [ ] Verify 1.2.18 in live FontLab with the reviewed App and Pens. Check embedded backgrounds through transforms, Undo/Redo and reopen, and check whole-master kerning and shared components in maintained workflows.
-- [ ] Handle bare shared-element IDs in the real-use layer comparison. Verify changed layers with and without locked shared components.
-- [ ] Verify the 1.2.18 CI run, GitHub release, PyPI publication and published archives.
-- [ ] Verify Windows workflows.
-- [ ] Check the light theme on the [published documentation site](https://code.fontlab.com/fontlab-glyport/).
+# Open tasks
+
+The codes (C13-…) are the row names of the workspace's native checklist.
+
+## In FontLab, with the released packages
+
+Record the FontLab build and package paths, and compare the whole font, dirty state, Undo, Redo and the reopened file.
+
+- [ ] Backgrounds that FontLab 9.2 stores inside their layer: transforms, Undo, Redo and reopen. In the same session check kerning of a whole master and shared components.
+- [ ] C13-06: on all four test fonts check duplicate, interpolating and stored layers, order, exact edits, Undo, Redo and reopen. The iterator for stored-only layers in Transform is still missing.
+- [ ] C13-23: review the history guards for deleting and preparing glyphs again (fontlab/fl#8573). Check new glyphs, the current-glyph fallback, Font window edits, focus changes, retry and recovery. Issue 123 stays paused.
+- [ ] C13-02/32: run all 17 native rows with their wrappers and resources, including errors and disposal.
+- [ ] C13-05/26N/28/36: run a reporter from the installed wheel. Check drawing order, late teardown, `FILTER_MENU` through App's `OwnedMenus.own_menu`, filter Apply, Cancel and window close, export, and the phases that must refuse.
+- [ ] C13-29/30/31: run each Vanilla and Cocoa consumer. Check sessions, tabs, boxes and stacks, resize, images, keys, callbacks, tables, choices, numbers, text input methods and repeated close.
+- [ ] C13-58: open and close the three report windows of the demo scripts and compare the open documents before and after.
+- [ ] C13-17: run the original scripts and keep the full list with every failure.
+- [ ] C13-09/53: record font type, URL and file events and the default resources. Run the original manager workflows, including Chinese and Hangul.
+- [ ] C13-19/51: edit, refresh and reset names and suffixes with real managers. Check ROS, Arabic, extra Unicode values and the refusals.
+- [ ] C13-18/44: check `unicodeLegacy`, global lookup and copy against all 72,131 keys, with collision order and the Arabic refusal.
+- [ ] C13-20/40 and C13-21/41: check script, `storeScript`, case and `storeCase` edits and resets with custom managers.
+- [ ] C13-39: import and copy layers with no name, an empty name and a name, with master and background, and reopen.
+- [ ] Issue 255: run the launcher from the released package: source selection, refusals, cancel and dialogs.
+- [ ] Run the CLI `--native` route with an own fixture and receipt, and measure the coverage of the native drivers (0 to 50.98% in the last release audit).
+- [ ] Issue 271: run the released installer on macOS and Windows and check each package, Script and Extension. Finish the independent review of the installer.
+- [ ] Run the main workflows in FontLab for Windows. Include C13-42/46: text and object parameters outside macOS, order, changes inside lists, moves between owners, Undo and reopen.
+
+## Code and data
+
+- [ ] `same_layer` in `native-drivers/realuse/realuse_oracle.py` raises `AttributeError` for a changed layer that holds only the id of a shared element. Fix it and test with and without locked shared components.
+- [ ] Fix the current-layer, Glyph Info and window-lifetime faults that maintained scripts show, together with App and Pens.
+- [ ] C13-22/48/49: compare the Issue 207 candidate with the current providers. Run Glyph Info with custom, global and local managers for profiles 2, 3 and 4 and check all six fields and the refusals.
+- [ ] C13-43: get legal, exact ROS mappings with their source before replacement is enabled.
+- [ ] C13-52: run the loaders P01 to P32 and the document discovery P28 to P31 with legal resources and matching archives.
+- [ ] Point the notes about native evidence in the compatibility guide and in `tests/test_glyphsapp_fontlab_bridge.py` to this list instead of `WORK.md`. The guide is pinned by hash.
+
+## Packages, licences and site
+
+- [ ] C13-25: test the App floor (1.2.44) with the published App package and real consumers. The lock still uses the sibling checkout.
+- [ ] C13-35: finish the per-file licence inventory, classify the Unicode and CC0 data and run `tests/test_issue111_distribution.py` on new archives.
+- [ ] C13-37/38: after that, build from a clean source, record the hashes and check both installed provider sets, their consumers and the authored examples.
+- [ ] Look at the [published site](https://code.fontlab.com/fontlab-glyport/) in the light theme.
+
+## Paused by the owner
+
+- [ ] C13-13/16/54: wait until Issue 123 starts again. Then list the remaining 26 + 25 physical checks and the expected results of the 1,580 factory queries, and run the original workflows.
+- [ ] Keep the old branches of Issues 123 and 201: `integrate-20261104` (cb791beb), issue-201 (25e0e0ea), `issue-201-archive-20261103` (fd9f5c12) and six `issue-123-*-2026110x` from 77c936ae9. Compare them with `main` and save unique work before removing any.
