@@ -1032,7 +1032,7 @@
 <h2 id="install">Install</h2>
 <p>Open <code>install.vfpy</code> in FontLab 9 and restart after installation. The stub uses <a href="https://github.com/fontlabcom/fontlab-python-instamix">fontlab-instamix</a> 1.0.21 or later for extension <code>com.fontlab.glyport</code>. If it needs to install Instamix, it uses PyPI only when no local wheel is present. An incompatible local wheel set stops installation.</p>
 <p>Host code targets Python 3.11 arm64; metadata permits Python 3.11+ externally. A terminal environment is not visible in FontLab.</p>
-<p>For a terminal install, use uv to install Glyport with the reviewed App and Pens wheels in the selected interpreter. Editable installation into FontLab is owner-managed.</p>
+<p>For a terminal install, run <code>uv pip install --python PATH_TO_PYTHON fontlab-glyport</code> with the interpreter that you chose. Editable installation into FontLab is owner-managed.</p>
 <p>Do not change FontLab's live environment without the owner's instruction; choose that interpreter explicitly. Glyport requires <code>fissix&gt;=24.4.24</code>, <code>glyphslib&gt;=6.16.1</code>, <code>fontlab-fontlabapp&gt;=1.2.44</code> and <code>fontlab-python-pens&gt;=1.0.0</code>. Use genuine reviewed App and Pens distributions. GlyphData supplies named-glyph categories; imports and data loading stay lazy. A sys.path launcher does not install dependencies. Glyport never installs packages automatically. Optional extras, retained for existing installers:</p>
 <table>
 <thead>
@@ -1060,7 +1060,7 @@
 </tr>
 <tr>
 <td><code>native</code></td>
-<td>External driver for <code>glyport verify --native</code>. Supply the workspace’s <code>fontlab-remopy&gt;=0.2</code> wheel.</td>
+<td>External driver for <code>glyport verify --native</code>. Installs <code>fontlab-remopy&gt;=0.2</code>.</td>
 </tr>
 <tr>
 <td><code>test</code></td>
