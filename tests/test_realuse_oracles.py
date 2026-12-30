@@ -4,6 +4,7 @@ reject an unchanged font and its counterexamples, on the real GetGo fixture."""
 
 import copy
 import json
+import sys
 from pathlib import Path
 
 import pytest
@@ -79,6 +80,7 @@ def test_every_oracle_file_names_a_manifest_target():
     assert set(ORACLES) <= set(TARGETS), set(ORACLES) - set(TARGETS)
 
 
+@pytest.mark.skipif(sys.platform != "darwin", reason="needs macOS")
 @pytest.mark.parametrize("target_id", ORACLES)
 def test_oracle_when_expected_result_then_holds(target_id):
     R, module, o = oracle_for(target_id)

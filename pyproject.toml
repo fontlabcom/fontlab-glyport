@@ -9,6 +9,13 @@ dynamic = ["version"]
 description = "Glyphs script and plugin compatibility for FontLab"
 readme = "README.md"
 requires-python = ">=3.11"
+classifiers = [
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+]
 license = "Apache-2.0 AND Unicode-3.0 AND CC0-1.0"
 license-files = ["LICENSE", "LICENSE-UNICODE-3.0", "NOTICE"]
 dependencies = [
@@ -38,6 +45,8 @@ glyport = "fontlab_glyport.cli:main"
 source = "vcs"
 [tool.hatch.version.raw-options]
 fallback_version = "0.1.0"
+[tool.hatch.build.hooks.vcs]
+version-file = "src/fontlab_glyport/__version__.py"
 [tool.hatch.build.targets.wheel]
 packages = ["src/fontlab_glyport"]
 [tool.hatch.build.targets.sdist]

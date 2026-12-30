@@ -4,6 +4,7 @@
 import ctypes
 import errno
 import stat
+import sys
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -37,6 +38,7 @@ def set_owned_flags(path, flags):
     assert result == 0, f"Owned FinderInfo write failed: errno{ctypes.get_errno()}"
 
 
+@pytest.mark.skipif(sys.platform != "darwin", reason="needs macOS")
 def test_absent_file_and_empty_directory_keep_distinct_enumerator_results(tmp_path):
     assert listed(tmp_path / "missing") is None
     assert listed(tmp_path) == []
@@ -46,6 +48,7 @@ def test_absent_file_and_empty_directory_keep_distinct_enumerator_results(tmp_pa
     assert listed(file / "Info") is None
 
 
+@pytest.mark.skipif(sys.platform != "darwin", reason="needs macOS")
 def test_shallow_enumeration_skips_dot_files_and_finder_invisible_not_directories(
     tmp_path,
 ):
@@ -59,6 +62,7 @@ def test_shallow_enumeration_skips_dot_files_and_finder_invisible_not_directorie
     assert listed(tmp_path) == [str(tmp_path / "Visible")]
 
 
+@pytest.mark.skipif(sys.platform != "darwin", reason="needs macOS")
 def test_scandir_provider_order_is_preserved_and_closed_on_resolution_error(
     monkeypatch,
 ):
@@ -91,6 +95,7 @@ def test_scandir_provider_order_is_preserved_and_closed_on_resolution_error(
     assert scan.closed is True
 
 
+@pytest.mark.skipif(sys.platform != "darwin", reason="needs macOS")
 def test_symbolic_link_file_resolves_to_target_and_directory_link_is_unqualified(
     tmp_path,
 ):
@@ -106,6 +111,7 @@ def test_symbolic_link_file_resolves_to_target_and_directory_link_is_unqualified
     assert caught.value.capability == "GSGlyphsInfo.discovery.directorySymlink"
 
 
+@pytest.mark.skipif(sys.platform != "darwin", reason="needs macOS")
 def test_finder_alias_flag_refuses_without_reading_file_bytes(tmp_path, monkeypatch):
     alias = tmp_path / "GlyphData_alias.xml"
     alias.write_bytes(b"owned alias-shaped fixture, not a qualified native alias")
@@ -118,6 +124,7 @@ def test_finder_alias_flag_refuses_without_reading_file_bytes(tmp_path, monkeypa
     assert caught.value.capability == "GSGlyphsInfo.discovery.alias"
 
 
+@pytest.mark.skipif(sys.platform != "darwin", reason="needs macOS")
 @pytest.mark.parametrize("payload", [b"", b"x", b"x" * 31, b"x" * 33])
 def test_malformed_finder_info_is_not_a_false_visible_or_nonalias_fact(
     payload, monkeypatch
@@ -128,6 +135,7 @@ def test_malformed_finder_info_is_not_a_false_visible_or_nonalias_fact(
     assert caught.value.capability == "GSGlyphsInfo.discovery.finderInfo"
 
 
+@pytest.mark.skipif(sys.platform != "darwin", reason="needs macOS")
 @pytest.mark.parametrize(
     "code", sorted({errno.ENODATA, getattr(errno, "ENOATTR", errno.ENODATA)})
 )
@@ -139,6 +147,7 @@ def test_absent_finder_info_is_known_zero_flags(code, monkeypatch):
     assert fs._finder_flags("/owned") == 0
 
 
+@pytest.mark.skipif(sys.platform != "darwin", reason="needs macOS")
 def test_finder_attribute_errors_refuse_instead_of_guessing_flags(monkeypatch):
     def denied(*args, **kwargs):
         raise PermissionError("owned denied xattr")
@@ -149,6 +158,7 @@ def test_finder_attribute_errors_refuse_instead_of_guessing_flags(monkeypatch):
     assert caught.value.capability == "GSGlyphsInfo.discovery.finderInfo"
 
 
+@pytest.mark.skipif(sys.platform != "darwin", reason="needs macOS")
 def test_enumeration_permission_error_is_not_missing_success(tmp_path, monkeypatch):
     def denied(path):
         raise PermissionError("owned denied directory")
@@ -159,6 +169,7 @@ def test_enumeration_permission_error_is_not_missing_success(tmp_path, monkeypat
     assert caught.value.capability == "GSGlyphsInfo.discovery.enumeration"
 
 
+@pytest.mark.skipif(sys.platform != "darwin", reason="needs macOS")
 def test_broken_symlink_and_loop_are_explicit_unqualified_resolution(tmp_path):
     link = tmp_path / "GlyphData.xml"
     link.symlink_to(tmp_path / "missing")
@@ -182,6 +193,7 @@ def test_non_macos_provider_refuses_before_enumeration_or_attributes(monkeypatch
         fs.resolve_symlinks("/owned")
 
 
+@pytest.mark.skipif(sys.platform != "darwin", reason="needs macOS")
 def test_bsd_hidden_flag_is_filtered_without_a_finder_invisible_attribute(tmp_path):
     hidden = tmp_path / "GlyphData_hidden.xml"
     hidden.touch()
@@ -191,6 +203,7 @@ def test_bsd_hidden_flag_is_filtered_without_a_finder_invisible_attribute(tmp_pa
     assert listed(tmp_path) == []
 
 
+@pytest.mark.skipif(sys.platform != "darwin", reason="needs macOS")
 def test_failed_stat_is_not_a_visible_entry_and_closes_owned_scan(monkeypatch):
     class Entry:
         name, path = "GlyphData.xml", "/owned/GlyphData.xml"

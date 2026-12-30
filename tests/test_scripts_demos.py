@@ -46,6 +46,14 @@ def test_reports_when_run_then_produce_real_detached_results():
 
 
 @pytest.mark.parametrize("path", PATHS, ids=lambda path: path.stem)
+def test_report_when_script_is_a_symlink_then_same_as_original(path, tmp_path):
+    """The Scripts folder of FontLab can hold links to a checkout (issue 301)."""
+    link = tmp_path / path.name
+    link.symlink_to(path)
+    assert load_demo(link).build_report() == load_demo(path).build_report()
+
+
+@pytest.mark.parametrize("path", PATHS, ids=lambda path: path.stem)
 def test_main_when_launched_then_shows_same_report_with_unique_key(path, monkeypatch):
     shown = []
     monkeypatch.setitem(

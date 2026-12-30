@@ -15,7 +15,8 @@ def build_report() -> dict:
 
     from fly.gp import inspect_source
 
-    assessment = inspect_source(Path(__file__))
+    # FontLab's Scripts folder can hold links to a checkout.
+    assessment = inspect_source(Path(__file__).resolve())
     return {
         "profile": assessment.profile,
         "runtime_status": assessment.runtime_status,

@@ -1,6 +1,7 @@
 # this_file: tests/test_info_manager_discovery.py
 """Actual public discovery methods feeding the existing file loader graph."""
 
+import sys
 from contextlib import contextmanager
 from typing import ClassVar
 
@@ -62,6 +63,7 @@ def test_public_folder_provider_order_filter_and_resolved_duplicate_urls(monkeyp
     assert seen == ["/owned"]
 
 
+@pytest.mark.skipif(sys.platform != "darwin", reason="needs macOS")
 def test_owned_folder_and_info_files_feed_ordered_raw_then_finalized_local_graph(
     tmp_path,
 ):
@@ -87,6 +89,7 @@ def test_owned_folder_and_info_files_feed_ordered_raw_then_finalized_local_graph
     assert m.infoFromDataForName_("Never") is None
 
 
+@pytest.mark.skipif(sys.platform != "darwin", reason="needs macOS")
 def test_public_file_candidate_is_empty_but_parent_discovers_all_matching_files(
     tmp_path,
 ):
@@ -102,6 +105,7 @@ def test_public_file_candidate_is_empty_but_parent_discovers_all_matching_files(
     assert [url.path() for url in urls] == [str(match)]
 
 
+@pytest.mark.skipif(sys.platform != "darwin", reason="needs macOS")
 def test_matching_directory_is_preserved_for_explicit_low_level_file_kind_refusal(
     tmp_path,
 ):
@@ -137,6 +141,7 @@ def test_public_discovery_closes_enumerator_when_resolution_refuses(monkeypatch)
     assert closed == [True]
 
 
+@pytest.mark.skipif(sys.platform != "darwin", reason="needs macOS")
 def test_bsd_hidden_matching_file_never_reaches_public_loader(tmp_path):
     import os
     import stat

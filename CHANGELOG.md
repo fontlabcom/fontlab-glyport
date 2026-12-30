@@ -2,6 +2,15 @@
 this_file: CHANGELOG.md
 ---
 
+## 1.2.21 — 2026-12-30
+
+- Fixed: the Script Inspection Demo stopped with `ValueError: Resolve the source root symlink explicitly before inspection` when FontLab's Scripts folder holds links to the script (issue 301).
+- Every pushed `vX.Y.Z` tag now makes the GitHub release and publishes to PyPI. Before, a tag alone did nothing and `./publish.sh` had to start the workflow.
+- `build.py`, `release.py` and `publish.py` replace the shell scripts. `release.py` builds before it pushes, so a build that fails is not published. `publish.py` also waits for PyPI and repeats a failed release.
+- The release workflow accepts only an existing tag on `main`. Before the upload it runs the CI tests, installs the wheel on Python 3.11 and 3.14 and checks its version.
+- The CI workflow runs the tests on Python 3.11 to 3.14 with the neighbour repositories.
+- hatch-vcs writes `__version__.py` into the package at build time; Git ignores the file.
+
 ## 1.2.20 — 2026-12-24
 
 - Documentation cleanup. AGENTS is one guide without repeated or dated sections, and

@@ -128,9 +128,9 @@ preferences, the Output panel and folders, or the global update queues.
 
 ## Release
 
-1. Put the new version at the top of CHANGELOG and commit everything. `release.sh` commits all pending changes, untracked files included.
+1. Put the new version at the top of CHANGELOG and commit everything. `release.py` commits all pending changes, untracked files included.
 2. Run the pre-push gate by hand first, because the script makes the tag before the push.
-3. Run `./publish.sh`. It runs `./release.sh` (`uvx gitnextver` for the tag, atomic push, build) and starts `release.yml`, which makes the GitHub release and uploads to PyPI with trusted publishing. No token is needed.
+3. Run `./release.py`. `uvx gitnextver` commits and tags, `./build.py` builds the tag, then the branch and the tag are pushed together. Every pushed `vX.Y.Z` tag starts `release.yml`, which makes the GitHub release and uploads to PyPI with trusted publishing; no token is needed. `./publish.py` does the same and waits for PyPI.
 4. Check the tag, the CI run, the GitHub release and the files on PyPI.
 
 Install only released, checked packages into the FontLab 9 user folder, and record the

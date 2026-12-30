@@ -1,6 +1,7 @@
 # this_file: tests/test_arabic_presentation.py
 """Owned Arabic presentation-form resolver cases; native acceptance is separate."""
 
+import sys
 from types import SimpleNamespace as NS
 
 import pytest
@@ -51,6 +52,7 @@ def owned(name="alef-ar"):
     ] is not None else font.glyphs.append(GSGlyph(name))
 
 
+@pytest.mark.skipif(sys.platform != "darwin", reason="needs macOS")
 @pytest.mark.parametrize(
     "value, expected",
     [
@@ -230,6 +232,7 @@ def test_presentation_when_keep_name_category_then_early_return_bypasses_paramet
     assert glyph.unicodes == [], "Keep-name early return has no resolved encodings"
 
 
+@pytest.mark.skipif(sys.platform != "darwin", reason="needs macOS")
 def test_typed_parameter_when_renamed_or_changed_then_converts_atomically():
     from copy import deepcopy
 
@@ -255,6 +258,7 @@ def test_typed_parameter_when_renamed_or_changed_then_converts_atomically():
     assert parameter.parent is None
 
 
+@pytest.mark.skipif(sys.platform != "darwin", reason="needs macOS")
 def test_typed_parameter_when_legacy_values_are_read_then_normalizes_without_lib_writes():
     from copy import deepcopy
 

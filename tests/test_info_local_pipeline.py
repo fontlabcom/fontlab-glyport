@@ -1,6 +1,7 @@
 # this_file: tests/test_info_local_pipeline.py
 """Owned source oracles for constructor, reload and exception boundaries."""
 
+import sys
 from types import SimpleNamespace
 
 import pytest
@@ -134,6 +135,7 @@ def test_missing_provider_is_explicit_and_does_not_initialize_receiver():
     assert "_lifecycle" not in vars(receiver)
 
 
+@pytest.mark.skipif(sys.platform != "darwin", reason="needs macOS")
 def test_reload_retains_old_maps_and_rows_without_relisting_them(shared, tmp_path):
     folder = tmp_path / "owned"
     folder.mkdir()

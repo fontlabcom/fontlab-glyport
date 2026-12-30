@@ -1,6 +1,7 @@
 # this_file: tests/test_info_resource_pipeline.py
 """Lawful invented resources exercise connected sidebar/file/icon control paths."""
 
+import sys
 from types import SimpleNamespace
 
 import pytest
@@ -279,6 +280,7 @@ def test_global_icon_helper_requires_drawn_image_provider_and_registers_real_han
     assert ("directory", "user/Info/Icons") in provider.events
 
 
+@pytest.mark.skipif(sys.platform != "darwin", reason="needs macOS")
 def test_actual_local_constructor_transitively_initializes_shared_parser_sidebar_and_resources(
     monkeypatch, tmp_path
 ):
