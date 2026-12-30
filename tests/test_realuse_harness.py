@@ -343,8 +343,11 @@ def test_deferred_cadence_when_late_then_grace_before_repeats():
 
     def slow_cleanup():
         try:
-            while spin():  # ends at the first injection (no bare except here)
-                pass
+            # Ends at the first injection (no bare except here). The call is in the
+            # body: CPython 3.12 and 3.13 leave the jump of "while spin(): pass"
+            # outside the try, and an exception that lands there skips the finally.
+            while True:
+                spin()
         finally:
             t0 = time.monotonic()
             while (

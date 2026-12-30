@@ -2,7 +2,9 @@
 this_file: CHANGELOG.md
 ---
 
-## 1.2.21 — 2026-12-30
+## 1.2.22 — 2026-12-30
+
+Version 1.2.21 has a tag, but was not published: one of its tests failed on Python 3.13.
 
 - Fixed: the Script Inspection Demo stopped with `ValueError: Resolve the source root symlink explicitly before inspection` when FontLab's Scripts folder holds links to the script (issue 301).
 - Every pushed `vX.Y.Z` tag now makes the GitHub release and publishes to PyPI. Before, a tag alone did nothing and `./publish.sh` had to start the workflow.
