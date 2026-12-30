@@ -335,7 +335,7 @@ def test_deferred_when_code_swallows_every_exception_then_escalation_ends_it():
 def test_deferred_cadence_when_late_then_grace_before_repeats():
     common = load("realuse_common")
     st, scope, alive = deferred_scope(
-        common, deadline_grace=0.3, deadline_interval=0.05, deadline_max_injections=500
+        common, deadline_grace=2.0, deadline_interval=0.05, deadline_max_injections=500
     )
     import time
 
