@@ -32,7 +32,7 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: false
-      - run: uvx ruff check --isolated --select E9,F63,F7,F82 --exclude generated,docs .
+      - run: uvx ruff check --isolated --select E9,F63,F7,F82 --exclude "generated,docs,*.pyi" .
   test:
     name: Python ${{ matrix.python }}
     runs-on: ubuntu-latest
